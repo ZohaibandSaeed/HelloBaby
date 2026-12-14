@@ -5,6 +5,13 @@ const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   aiServiceUrl: process.env.AI_SERVICE_URL || 'http://localhost:8000',
   databaseUrl: process.env.DATABASE_URL,
+  chatDatabaseUrl: process.env.CHAT_DATABASE_URL,
+  pusher: {
+    appId: process.env.PUSHER_APP_ID || '',
+    key: process.env.PUSHER_KEY || '',
+    secret: process.env.PUSHER_SECRET || '',
+    cluster: process.env.PUSHER_CLUSTER || 'ap2',
+  },
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET || 'dev_access_secret',
     refreshSecret: process.env.JWT_REFRESH_SECRET || 'dev_refresh_secret',
