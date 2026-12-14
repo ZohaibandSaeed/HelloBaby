@@ -1,10 +1,13 @@
 const express = require('express');
 const cors = require('cors');
-require('dotenv').config();
+const helmet = require('helmet');
+const env = require('./config/env');
+const authRoutes = require('./routes/auth.routes');
+const errorHandler = require('./middleware/error.middleware');
 
 const app = express();
-const PORT = process.env.PORT || 5000;
 
+app.use(helmet());
 app.use(cors());
 app.use(express.json());
 
@@ -17,6 +20,12 @@ app.get('/health', (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Core API running on http://localhost:${PORT}`);
+// API v1 routes
+app.use('/api/v1/auth', authRoutes);
+
+// Global error handler
+app.use(errorHandler);
+
+app.listen(env.port, () => {
+  console.log(`Core API running on http://localhost:${env.port}`);
 });
