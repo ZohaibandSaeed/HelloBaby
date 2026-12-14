@@ -5,6 +5,9 @@ const swaggerUi = require('swagger-ui-express');
 const env = require('./config/env');
 const swaggerSpec = require('./config/swagger');
 const authRoutes = require('./routes/auth.routes');
+const doctorRoutes = require('./routes/doctor.routes');
+const agreementRoutes = require('./routes/agreement.routes');
+const dashboardRoutes = require('./routes/dashboard.routes');
 const errorHandler = require('./middleware/error.middleware');
 
 const app = express();
@@ -28,6 +31,9 @@ app.get('/health', (req, res) => {
 
 // API v1 routes
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/doctors', doctorRoutes);
+app.use('/api/v1/agreements', agreementRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
 
 // Global error handler
 app.use(errorHandler);
