@@ -30,6 +30,13 @@ enum PaymentStatus {
   PAID
 }
 
+enum ReportType {
+  LAB_TEST
+  ULTRASOUND
+  PRESCRIPTION
+  OTHER
+}
+
 model User {
   id               String          @id @default(uuid())
   email            String          @unique
@@ -52,9 +59,10 @@ model PatientProfile {
   age             Int?
   pregnancyWeek   Int?
   primaryDoctorId String?
-  primaryDoctor   DoctorProfile? @relation("PrimaryDoctor", fields: [primaryDoctorId], references: [id])
+  primaryDoctor   DoctorProfile?  @relation("PrimaryDoctor", fields: [primaryDoctorId], references: [id])
   agreements      Agreement[]
-  createdAt       DateTime       @default(now())
+  reports         MedicalReport[]
+  createdAt       DateTime        @default(now())
   updatedAt       DateTime       @updatedAt
 }
 
@@ -101,4 +109,20 @@ model PaymentEpisode {
   paidAt        DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
+}
+
+model MedicalReport {
+  id         String         @id @default(uuid())
+  patientId  String
+  patient    PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  title      String
+  reportType ReportType     @default(OTHER)
+  fileUrl    String
+  fileId     String
+  isPublic   Boolean        @default(false)
+  notes      String?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@index([patientId, isPublic])
 }
