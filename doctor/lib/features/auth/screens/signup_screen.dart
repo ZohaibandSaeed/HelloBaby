@@ -131,10 +131,18 @@ class _SignupScreenState extends State<SignupScreen> {
       appBar: AppBar(
         title: const Text(
           'Doctor Sign Up',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Color.fromARGB(255, 77, 65, 65),
+            fontWeight: FontWeight.bold,
+          ),
         ),
         backgroundColor: primaryColor,
-        foregroundColor: Colors.black,
+        foregroundColor: const Color.from(
+          alpha: 255,
+          red: 77,
+          green: 65,
+          blue: 65,
+        ),
         elevation: 0,
       ),
       body: SafeArea(
