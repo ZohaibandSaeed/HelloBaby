@@ -133,7 +133,7 @@ class _SignupScreenState extends State<SignupScreen> {
           'Doctor Sign Up',
           style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
         ),
-        backgroundColor: backgroundColor,
+        backgroundColor: primaryColor,
         foregroundColor: Colors.black,
         elevation: 0,
       ),
@@ -150,7 +150,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 style: TextStyle(
                   fontSize: 25,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black,
+                  color: Color.fromARGB(255, 220, 182, 121),
                 ),
               ),
 

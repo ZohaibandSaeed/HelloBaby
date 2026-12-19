@@ -110,13 +110,16 @@ class _SigninScreenState extends State<SigninScreen> {
                         style: TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.bold,
-                          color: Colors.black,
+                          color: Color.fromARGB(255, 77, 65, 65),
                         ),
                       ),
                       SizedBox(height: 8),
                       Text(
                         'Specialist Care Portal',
-                        style: TextStyle(fontSize: 14, color: Colors.black),
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Color.fromARGB(255, 97, 97, 97),
+                        ),
                       ),
                     ],
                   ),
@@ -131,7 +134,7 @@ class _SigninScreenState extends State<SigninScreen> {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.black,
+                  color: Color.fromARGB(255, 220, 182, 121),
                 ),
               ),
 

@@ -19,7 +19,9 @@
 // ============================================================================
 
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/constants/api_constants.dart';
 import '../../../core/services/api_client.dart';
 import '../../dashboard/screens/patient_dashboard_screen.dart';
@@ -42,8 +44,8 @@ class _SigninScreenState extends State<SigninScreen> {
   // --------------------------------------------------------------------------
   // Local UI state
   // --------------------------------------------------------------------------
-  bool _isLoading = false;        // Disables inputs/buttons during API call
-  bool _obscurePassword = true;   // Toggles password visibility
+  bool _isLoading = false; // Disables inputs/buttons during API call
+  bool _obscurePassword = true; // Toggles password visibility
 
   // --------------------------------------------------------------------------
   // Brand color palette (matched to the Hello Baby design)
@@ -108,9 +110,8 @@ class _SigninScreenState extends State<SigninScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Network error: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Network error: $e')));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -239,7 +240,9 @@ class _SigninScreenState extends State<SigninScreen> {
                   onPressed: _isLoading ? null : _onForgotPassword,
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 2, vertical: 2),
+                      horizontal: 2,
+                      vertical: 2,
+                    ),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
@@ -321,8 +324,9 @@ class _SigninScreenState extends State<SigninScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
-                    onPressed:
-                        _isLoading ? null : () => _onSocialSignIn('Google'),
+                    onPressed: _isLoading
+                        ? null
+                        : () => _onSocialSignIn('Google'),
                     icon: SizedBox(
                       width: 28,
                       height: 28,
@@ -331,8 +335,9 @@ class _SigninScreenState extends State<SigninScreen> {
                   ),
                   const SizedBox(width: 18),
                   IconButton(
-                    onPressed:
-                        _isLoading ? null : () => _onSocialSignIn('Apple'),
+                    onPressed: _isLoading
+                        ? null
+                        : () => _onSocialSignIn('Apple'),
                     icon: const Icon(
                       Icons.apple,
                       size: 34,
