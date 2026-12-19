@@ -191,7 +191,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       'assets/images/hello_baby_logo.png',
                       fit: BoxFit.contain,
                       // Fallback UI if the logo asset is missing
-                      errorBuilder: (_, __, ___) => Stack(
+                      errorBuilder: (_, _, _) => Stack(
                         alignment: Alignment.center,
                         children: const [
                           Icon(Icons.favorite, size: 90, color: _softPink),
@@ -232,7 +232,7 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Continuous Care for a Healthly Journey.',
+                'Continuous Care for a Healthy Journey.',
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w400,
