@@ -1,10 +1,6 @@
 name: Build Doctor APK
 
 on:
-  push:
-    paths:
-      - 'doctor/**'
-      - '.github/workflows/doctor.yml'
   workflow_dispatch:
 
 jobs:
