@@ -1,0 +1,44 @@
+name: Build Doctor APK
+
+on:
+  push:
+    paths:
+      - 'doctor/**'
+      - '.github/workflows/doctor.yml'
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: doctor
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Upload Doctor APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: doctor-apk
+          path: doctor/build/app/outputs/flutter-apk/app-release.apk
