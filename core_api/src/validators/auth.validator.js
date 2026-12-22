@@ -7,7 +7,7 @@ const signupSchema = z.object({
     .min(8, 'Password must be at least 8 characters')
     .max(72, 'Password must be at most 72 characters'),
   role: z.enum(['PATIENT', 'DOCTOR'], {
-    errorMap: () => ({ message: 'Role must be PATIENT or DOCTOR' }),
+    error: 'Role must be PATIENT or DOCTOR',
   }),
   fullName: z.string().min(2, 'Full name must be at least 2 characters').trim(),
   phone: z.string().optional(),
