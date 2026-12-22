@@ -140,9 +140,9 @@ async function respondToProposal(req, res, next) {
       return res.json({ agreement: rejected });
     }
 
-    const perEpisodeAmount = Number(
-      (agreement.totalAmount / agreement.episodesCount).toFixed(2)
-    );
+    const totalCents = Math.round(agreement.totalAmount * 100);
+    const baseCents = Math.floor(totalCents / agreement.episodesCount);
+    const remainderCents = totalCents - baseCents * agreement.episodesCount;
 
     const accepted = await prisma.$transaction(async (tx) => {
       const updated = await tx.agreement.update({
@@ -153,7 +153,10 @@ async function respondToProposal(req, res, next) {
       const episodesData = Array.from({ length: agreement.episodesCount }, (_, idx) => ({
         agreementId: agreement.id,
         episodeNumber: idx + 1,
-        amount: perEpisodeAmount,
+        amount:
+          idx === agreement.episodesCount - 1
+            ? (baseCents + remainderCents) / 100
+            : baseCents / 100,
       }));
 
       await tx.paymentEpisode.createMany({ data: episodesData });
