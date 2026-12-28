@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-hb-indigo: #353257;
+  --color-hb-indigoDark: #262340;
+  --color-hb-maroon: #6D2337;
+  --color-hb-sos: #B92B27;
+  --color-hb-sidebar: #F1F3F6;
+  --color-hb-bg: #F8F9FB;
+  --color-hb-roseSoft: #F3E6E9;
+  --color-hb-indigoSoft: #E8EAF2;
+  --color-hb-text: #1E1B3A;
+  --color-hb-muted: #6B7280;
+}
+
+body {
+  background-color: #F8F9FB;
+  color: #1E1B3A;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
