@@ -97,44 +97,44 @@ export default function DisputesSos() {
     <div className="flex-1 flex flex-col min-w-0">
       <Topbar
         title="Disputes & SOS"
-        subtitle="Manage emergency SOS escalations, patient disputes, and refund tickets "
+        subtitle="Manage emergency SOS escalations, patient disputes, and refund tickets"
       />
 
-      <main className="p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
+      <main className="p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 max-w-7xl w-full mx-auto">
         {toast && (
-          <div className="fixed bottom-6 right-6 z-50 bg-hb-indigo text-white text-sm px-4 py-3 rounded-xl shadow-lg">
+          <div className="fixed bottom-4 left-4 right-4 sm:bottom-6 sm:left-auto sm:right-6 z-50 bg-hb-indigo text-white text-sm px-4 py-3 rounded-xl shadow-lg text-center sm:text-left">
             {toast}
           </div>
         )}
 
         {/* Top Summary Cards */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="bg-white border border-red-200 rounded-2xl p-5 flex items-center justify-between">
-            <div>
+        <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+          <div className="bg-white border border-red-200 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div className="min-w-0">
               <p className="text-xs font-medium text-hb-muted">Active SOS Alerts</p>
               <p className="text-2xl font-bold text-hb-sos mt-1">{activeSosCount}</p>
             </div>
-            <span className="w-10 h-10 rounded-xl bg-hb-roseSoft text-hb-sos flex items-center justify-center">
+            <span className="w-10 h-10 shrink-0 rounded-xl bg-hb-roseSoft text-hb-sos flex items-center justify-center">
               <AlertTriangle className="w-5 h-5" />
             </span>
           </div>
 
-          <div className="bg-white border border-gray-200 rounded-2xl p-5 flex items-center justify-between">
-            <div>
+          <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div className="min-w-0">
               <p className="text-xs font-medium text-hb-muted">Open Refund Disputes</p>
               <p className="text-2xl font-bold text-hb-indigo mt-1">{openDisputesCount}</p>
             </div>
-            <span className="w-10 h-10 rounded-xl bg-hb-indigoSoft text-hb-indigo flex items-center justify-center">
+            <span className="w-10 h-10 shrink-0 rounded-xl bg-hb-indigoSoft text-hb-indigo flex items-center justify-center">
               <Receipt className="w-5 h-5" />
             </span>
           </div>
 
-          <div className="bg-white border border-gray-200 rounded-2xl p-5 flex items-center justify-between">
-            <div>
+          <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 sm:col-span-2 md:col-span-1">
+            <div className="min-w-0">
               <p className="text-xs font-medium text-hb-muted">Resolved Tickets</p>
               <p className="text-2xl font-bold text-emerald-700 mt-1">{resolvedCount}</p>
             </div>
-            <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <span className="w-10 h-10 shrink-0 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
               <CheckCircle2 className="w-5 h-5" />
             </span>
           </div>
@@ -146,7 +146,7 @@ export default function DisputesSos() {
             <button
               key={tab}
               onClick={() => setFilter(tab)}
-              className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              className={`px-3.5 sm:px-4 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                 filter === tab
                   ? 'bg-hb-indigo text-white'
                   : 'bg-white border border-gray-200 text-hb-muted hover:text-hb-text'
@@ -160,23 +160,23 @@ export default function DisputesSos() {
         {/* Tickets Queue */}
         <section className="space-y-4">
           {filtered.length === 0 ? (
-            <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center text-hb-muted text-sm">
+            <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 text-center text-hb-muted text-sm">
               No SOS alerts or dispute tickets found in this view.
             </div>
           ) : (
             filtered.map((t) => (
               <div
                 key={t.id}
-                className={`rounded-2xl p-5 border shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                className={`rounded-2xl p-4 sm:p-5 border shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
                   t.type === 'SOS' && t.status !== 'Resolved'
                     ? 'bg-hb-roseSoft/40 border-red-200'
                     : 'bg-white border-gray-200'
                 }`}
               >
-                <div className="space-y-1.5 flex-1">
+                <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`text-xs font-bold ${
+                      className={`text-xs font-bold whitespace-nowrap ${
                         t.type === 'SOS' ? 'text-hb-sos' : 'text-hb-indigo'
                       }`}
                     >
@@ -184,7 +184,7 @@ export default function DisputesSos() {
                     </span>
 
                     <span
-                      className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                      className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap ${
                         t.status === 'Resolved'
                           ? 'bg-emerald-50 text-emerald-700'
                           : t.status === 'In Progress'
@@ -197,27 +197,29 @@ export default function DisputesSos() {
                       {t.status}
                     </span>
 
-                    <span className="inline-flex items-center gap-1 text-xs text-hb-muted">
-                      <Clock className="w-3 h-3" />
+                    <span className="inline-flex items-center gap-1 text-xs text-hb-muted whitespace-nowrap">
+                      <Clock className="w-3 h-3 shrink-0" />
                       {t.time}
                     </span>
 
                     {t.amount && (
-                      <span className="text-xs font-semibold text-hb-maroon bg-hb-roseSoft px-2 py-0.5 rounded">
+                      <span className="text-xs font-semibold text-hb-maroon bg-hb-roseSoft px-2 py-0.5 rounded whitespace-nowrap">
                         {t.amount}
                       </span>
                     )}
                   </div>
 
-                  <p className="text-sm font-bold text-hb-text">
+                  <p className="text-sm font-bold text-hb-text break-words">
                     {t.patient}{' '}
                     <span className="font-normal text-hb-muted">· {t.doctor}</span>
                   </p>
-                  <p className="text-xs text-hb-text/80 leading-relaxed">{t.detail}</p>
+                  <p className="text-xs text-hb-text/80 leading-relaxed break-words">
+                    {t.detail}
+                  </p>
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
                   {t.status !== 'Resolved' ? (
                     <>
                       {t.type === 'SOS' ? (
@@ -230,9 +232,9 @@ export default function DisputesSos() {
                                 'On-call OB/GYN dispatched.'
                               )
                             }
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-hb-sos text-white text-xs font-semibold hover:bg-red-800 transition cursor-pointer"
+                            className="inline-flex flex-1 sm:flex-none justify-center items-center gap-1.5 px-3.5 py-2 rounded-xl bg-hb-sos text-white text-xs font-semibold hover:bg-red-800 transition cursor-pointer whitespace-nowrap"
                           >
-                            <PhoneCall className="w-3.5 h-3.5" />
+                            <PhoneCall className="w-3.5 h-3.5 shrink-0" />
                             Dispatch On-Call
                           </button>
                           <button
@@ -243,9 +245,9 @@ export default function DisputesSos() {
                                 'Specialist assigned to patient.'
                               )
                             }
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-hb-indigo text-white text-xs font-semibold hover:bg-hb-indigoDark transition cursor-pointer"
+                            className="inline-flex flex-1 sm:flex-none justify-center items-center gap-1.5 px-3.5 py-2 rounded-xl bg-hb-indigo text-white text-xs font-semibold hover:bg-hb-indigoDark transition cursor-pointer whitespace-nowrap"
                           >
-                            <UserPlus className="w-3.5 h-3.5" />
+                            <UserPlus className="w-3.5 h-3.5 shrink-0" />
                             Assign Specialist
                           </button>
                         </>
@@ -255,12 +257,12 @@ export default function DisputesSos() {
                             updateTicketStatus(
                               t.id,
                               'Resolved',
-                              `Refund approved & ticket resolved.`
+                              'Refund approved & ticket resolved.'
                             )
                           }
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-hb-indigo text-white text-xs font-semibold hover:bg-hb-indigoDark transition cursor-pointer"
+                          className="inline-flex flex-1 sm:flex-none justify-center items-center gap-1.5 px-3.5 py-2 rounded-xl bg-hb-indigo text-white text-xs font-semibold hover:bg-hb-indigoDark transition cursor-pointer whitespace-nowrap"
                         >
-                          <ShieldAlert className="w-3.5 h-3.5" />
+                          <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                           Approve Refund
                         </button>
                       )}
@@ -269,15 +271,15 @@ export default function DisputesSos() {
                         onClick={() =>
                           updateTicketStatus(t.id, 'Resolved', 'Marked as resolved.')
                         }
-                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-hb-text hover:bg-gray-50 transition cursor-pointer"
+                        className="inline-flex flex-1 sm:flex-none justify-center items-center gap-1 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-hb-text hover:bg-gray-50 transition cursor-pointer whitespace-nowrap"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
                         Resolve
                       </button>
                     </>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl whitespace-nowrap">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                       Completed
                     </span>
                   )}
