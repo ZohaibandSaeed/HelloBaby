@@ -1,3 +1,4 @@
+const path = require('path');
 const swaggerJsdoc = require('swagger-jsdoc');
 const env = require('./env');
 
@@ -11,6 +12,10 @@ const options = {
         'Core backend APIs for Hello Baby (Pregnancy Guidance Platform) — Auth, Doctors, Patients, Sessions & Plans.',
     },
     servers: [
+      {
+        url: '/',
+        description: 'Current Server',
+      },
       {
         url: `http://localhost:${env.port}`,
         description: 'Local Development Server',
@@ -27,7 +32,7 @@ const options = {
       },
     },
   },
-  apis: ['./src/routes/*.js'],
+  apis: [path.join(__dirname, '../routes/*.js')],
 };
 
 const swaggerSpec = swaggerJsdoc(options);

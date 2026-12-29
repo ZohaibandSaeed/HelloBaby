@@ -1,7 +1,6 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const swaggerUi = require('swagger-ui-express');
 const env = require('./config/env');
 const swaggerSpec = require('./config/swagger');
 const authRoutes = require('./routes/auth.routes');
@@ -14,13 +13,38 @@ const errorHandler = require('./middleware/error.middleware');
 
 const app = express();
 
-app.use(helmet());
+app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors());
 app.use(express.json());
 
-// Swagger API Documentation
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+// Swagger API Documentation (clean HTML + CDN for Vercel serverless)
 app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
+app.get('/api-docs', (req, res) => {
+  res.setHeader('Content-Type', 'text/html');
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hello Baby Core API - Swagger</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.18.2/swagger-ui.min.css" />
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.18.2/swagger-ui-bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.18.2/swagger-ui-standalone-preset.min.js"></script>
+  <script>
+    window.onload = () => {
+      SwaggerUIBundle({
+        url: '/api-docs.json',
+        dom_id: '#swagger-ui',
+        presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+        layout: 'StandaloneLayout'
+      });
+    };
+  </script>
+</body>
+</html>`);
+});
 
 // Health check route
 app.get('/health', (req, res) => {
@@ -42,6 +66,10 @@ app.use('/api/v1/reports', reportRoutes);
 // Global error handler
 app.use(errorHandler);
 
-app.listen(env.port, () => {
-  console.log(`Core API running on http://localhost:${env.port}`);
-});
+if (require.main === module) {
+  app.listen(env.port, () => {
+    console.log(`Core API running on http://localhost:${env.port}`);
+  });
+}
+
+module.exports = app;
