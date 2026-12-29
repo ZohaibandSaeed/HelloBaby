@@ -210,4 +210,35 @@ router.get('/me', authenticate, authController.me);
  */
 router.post('/forgot-password', authLimiter, authController.forgotPassword);
 
+/**
+ * @swagger
+ * /api/v1/auth/google:
+ *   post:
+ *     summary: Sign in or Sign up with Google OAuth ID token
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - idToken
+ *               - role
+ *             properties:
+ *               idToken:
+ *                 type: string
+ *               role:
+ *                 type: string
+ *                 enum: [PATIENT, DOCTOR]
+ *     responses:
+ *       200:
+ *         description: Authenticated successfully (returns user, accessToken, refreshToken)
+ *       401:
+ *         description: Invalid Google token
+ *       403:
+ *         description: Email already registered with a different role
+ */
+router.post('/google', authLimiter, authController.googleAuth);
+
 module.exports = router;

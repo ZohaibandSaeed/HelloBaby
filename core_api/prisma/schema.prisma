@@ -41,7 +41,9 @@ enum ReportType {
 model User {
   id               String          @id @default(uuid())
   email            String          @unique
-  passwordHash     String
+  passwordHash     String?
+  googleId         String?         @unique
+  authProvider     String          @default("LOCAL")
   role             Role
   refreshTokenHash String?
   createdAt        DateTime        @default(now())

@@ -36,9 +36,17 @@ const forgotPasswordSchema = z.object({
     .max(72, 'Password must be at most 72 characters'),
 });
 
+const googleAuthSchema = z.object({
+  idToken: z.string().min(1, 'Google idToken is required'),
+  role: z.enum(['PATIENT', 'DOCTOR'], {
+    errorMap: () => ({ message: 'Role must be PATIENT or DOCTOR' }),
+  }),
+});
+
 module.exports = {
   signupSchema,
   signinSchema,
   refreshSchema,
   forgotPasswordSchema,
+  googleAuthSchema,
 };
