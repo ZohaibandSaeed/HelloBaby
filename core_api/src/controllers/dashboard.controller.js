@@ -9,6 +9,7 @@ async function getDashboard(req, res, next) {
           primaryDoctor: {
             select: {
               id: true,
+              userId: true,
               fullName: true,
               specialization: true,
               experienceYears: true,
@@ -81,7 +82,13 @@ async function getDashboard(req, res, next) {
         orderBy: { updatedAt: 'desc' },
         include: {
           patient: {
-            select: { id: true, fullName: true, age: true, pregnancyWeek: true },
+            select: {
+              id: true,
+              userId: true,
+              fullName: true,
+              age: true,
+              pregnancyWeek: true,
+            },
           },
           paymentEpisodes: { orderBy: { episodeNumber: 'asc' } },
         },
@@ -94,7 +101,13 @@ async function getDashboard(req, res, next) {
         orderBy: { updatedAt: 'desc' },
         include: {
           patient: {
-            select: { id: true, fullName: true, age: true, pregnancyWeek: true },
+            select: {
+              id: true,
+              userId: true,
+              fullName: true,
+              age: true,
+              pregnancyWeek: true,
+            },
           },
         },
       }),
