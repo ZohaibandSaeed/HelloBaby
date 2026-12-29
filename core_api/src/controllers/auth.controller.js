@@ -9,6 +9,7 @@ const {
   signupSchema,
   signinSchema,
   refreshSchema,
+  forgotPasswordSchema,
 } = require('../validators/auth.validator');
 
 function buildTokenPair(user) {
@@ -186,4 +187,33 @@ async function me(req, res, next) {
   }
 }
 
-module.exports = { signup, signin, refresh, logout, me };
+async function forgotPassword(req, res, next) {
+  try {
+    const data = forgotPasswordSchema.parse(req.body);
+
+    const user = await prisma.user.findUnique({
+      where: { email: data.email },
+      select: { id: true },
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: 'No account found with this email' });
+    }
+
+    const passwordHash = await hashPassword(data.newPassword);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        passwordHash,
+        refreshTokenHash: null,
+      },
+    });
+
+    return res.json({ message: 'Password updated successfully' });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+module.exports = { signup, signin, refresh, logout, me, forgotPassword };

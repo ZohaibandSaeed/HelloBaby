@@ -176,4 +176,38 @@ router.post('/logout', authenticate, authController.logout);
  */
 router.get('/me', authenticate, authController.me);
 
+/**
+ * @swagger
+ * /api/v1/auth/forgot-password:
+ *   post:
+ *     summary: Reset password using email and new password
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - newPassword
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: patient@example.com
+ *               newPassword:
+ *                 type: string
+ *                 minLength: 8
+ *                 example: NewStrongPass123
+ *     responses:
+ *       200:
+ *         description: Password updated successfully
+ *       400:
+ *         description: Validation failed
+ *       404:
+ *         description: No account found with this email
+ */
+router.post('/forgot-password', authLimiter, authController.forgotPassword);
+
 module.exports = router;
