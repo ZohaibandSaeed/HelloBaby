@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../constants/api_constants.dart';
@@ -9,8 +10,11 @@ class GoogleAuthService {
 
   static Future<void> _ensureInitialized() async {
     if (_initialized) return;
-    final serverClientId = dotenv.env['GOOGLE_WEB_CLIENT_ID'];
-    await GoogleSignIn.instance.initialize(serverClientId: serverClientId);
+    final webClientId = dotenv.env['GOOGLE_WEB_CLIENT_ID'];
+    await GoogleSignIn.instance.initialize(
+      clientId: kIsWeb ? webClientId : null,
+      serverClientId: kIsWeb ? null : webClientId,
+    );
     _initialized = true;
   }
 
