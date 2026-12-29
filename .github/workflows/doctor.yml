@@ -30,6 +30,12 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Create .env from GitHub Secrets
+        run: |
+          echo "API_BASE_URL=${{ secrets.API_BASE_URL }}" > .env
+          echo "GOOGLE_WEB_CLIENT_ID=${{ secrets.DOCTOR_GOOGLE_WEB_CLIENT_ID }}" >> .env
+          echo "GOOGLE_ANDROID_CLIENT_ID=${{ secrets.DOCTOR_GOOGLE_ANDROID_CLIENT_ID }}" >> .env
+
       - name: Build Release APK
         run: flutter build apk --release
 
