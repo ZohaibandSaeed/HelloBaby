@@ -41,4 +41,12 @@ class ApiClient {
     final uri = Uri.parse('${ApiConstants.baseUrl}$path');
     return http.post(uri, headers: await _headers(), body: jsonEncode(body));
   }
+
+  static Future<http.Response> patch(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    final uri = Uri.parse('${ApiConstants.baseUrl}$path');
+    return http.patch(uri, headers: await _headers(), body: jsonEncode(body));
+  }
 }

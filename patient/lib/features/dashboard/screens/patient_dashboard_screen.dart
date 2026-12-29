@@ -69,6 +69,25 @@ class _PatientDashboardScreenState extends State<PatientDashboardScreen> {
   // --------------------------------------------------------------------------
   // Clears the stored token and navigates back to the sign-in screen.
   // --------------------------------------------------------------------------
+  Future<void> _respondCounterOffer(String id, String action) async {
+    final res = await ApiClient.patch(
+      '${ApiConstants.agreements}/$id/patient-respond',
+      {'action': action},
+    );
+    if (!mounted) return;
+    final data = jsonDecode(res.body);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          res.statusCode == 200
+              ? 'Offer ${action.toLowerCase()}ed'
+              : (data['error'] ?? 'Action failed'),
+        ),
+      ),
+    );
+    if (res.statusCode == 200) _fetchDashboard();
+  }
+
   Future<void> _logout() async {
     await ApiClient.clearToken();
     if (!mounted) return;
