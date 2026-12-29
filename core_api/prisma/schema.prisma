@@ -14,6 +14,7 @@ enum Role {
 
 enum AgreementStatus {
   PENDING
+  COUNTERED
   ACCEPTED
   REJECTED
   CANCELLED
@@ -89,9 +90,12 @@ model Agreement {
   doctorId        String
   doctor          DoctorProfile    @relation(fields: [doctorId], references: [id], onDelete: Cascade)
   totalAmount     Float
+  proposedAmount  Float?
   paymentPlanType PaymentPlanType
   episodesCount   Int              @default(1)
   conditions      String?
+  doctorNotes     String?
+  lastActionBy    Role?
   status          AgreementStatus  @default(PENDING)
   rejectionReason String?
   paymentEpisodes PaymentEpisode[]

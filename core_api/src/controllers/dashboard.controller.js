@@ -38,8 +38,11 @@ async function getDashboard(req, res, next) {
             })
           : null,
         prisma.agreement.findMany({
-          where: { patientId: patient.id, status: 'PENDING' },
-          orderBy: { createdAt: 'desc' },
+          where: {
+            patientId: patient.id,
+            status: { in: ['PENDING', 'COUNTERED'] },
+          },
+          orderBy: { updatedAt: 'desc' },
           include: {
             doctor: {
               select: { id: true, fullName: true, specialization: true },
@@ -84,8 +87,11 @@ async function getDashboard(req, res, next) {
         },
       }),
       prisma.agreement.findMany({
-        where: { doctorId: doctor.id, status: 'PENDING' },
-        orderBy: { createdAt: 'desc' },
+        where: {
+          doctorId: doctor.id,
+          status: { in: ['PENDING', 'COUNTERED'] },
+        },
+        orderBy: { updatedAt: 'desc' },
         include: {
           patient: {
             select: { id: true, fullName: true, age: true, pregnancyWeek: true },
