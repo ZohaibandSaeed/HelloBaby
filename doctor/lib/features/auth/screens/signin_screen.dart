@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/services/api_client.dart';
+import '../../../core/services/google_auth_service.dart';
 import '../../dashboard/screens/doctor_dashboard_screen.dart';
 import 'forgot_password_screen.dart';
 import 'signup_screen.dart';
@@ -258,6 +259,44 @@ class _SigninScreenState extends State<SigninScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Continue with Google Button
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: _isLoading
+                    ? null
+                    : () async {
+                        setState(() => _isLoading = true);
+                        final error =
+                            await GoogleAuthService.signInWithGoogle();
+                        if (!context.mounted) return;
+                        setState(() => _isLoading = false);
+                        if (error == null) {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const DoctorDashboardScreen(),
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(error)),
+                          );
+                        }
+                      },
+                icon: const Icon(Icons.g_mobiledata, size: 28),
+                label: const Text(
+                  'Continue with Google',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                ),
               ),
 
               const SizedBox(height: 12),
