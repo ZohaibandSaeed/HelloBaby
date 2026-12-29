@@ -465,12 +465,31 @@ class _PatientDashboardScreenState extends State<PatientDashboardScreen> {
                                 color: _burgundy,
                                 size: 20,
                               ),
-                              onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const ChatListScreen(),
-                                ),
-                              ),
+                              onPressed: () {
+                                final doctorUserId =
+                                    primaryDoctor['userId'] as String?;
+                                if (doctorUserId != null &&
+                                    doctorUserId.isNotEmpty) {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ChatScreen(
+                                        conversationId: '',
+                                        recipientUserId: doctorUserId,
+                                        title:
+                                            'Dr. ${primaryDoctor['fullName'] ?? 'Doctor'}',
+                                      ),
+                                    ),
+                                  );
+                                } else {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const ChatListScreen(),
+                                    ),
+                                  );
+                                }
+                              },
                             ),
                           ),
                         ],

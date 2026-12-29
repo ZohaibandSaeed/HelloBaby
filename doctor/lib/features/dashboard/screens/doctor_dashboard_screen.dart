@@ -6,6 +6,7 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/services/api_client.dart';
 import '../../auth/screens/signin_screen.dart';
 import '../../chat/screens/chat_screen.dart';
+import 'patient_detail_screen.dart';
 
 class DoctorDashboardScreen extends StatefulWidget {
   const DoctorDashboardScreen({super.key});
@@ -487,6 +488,17 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                           ),
                           subtitle: Text(
                             'Week ${a['patient']?['pregnancyWeek'] ?? '-'} • ${a['paymentPlanType']}',
+                          ),
+                          trailing: const Icon(
+                            Icons.arrow_forward_ios,
+                            size: 16,
+                            color: Colors.black54,
+                          ),
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PatientDetailScreen(agreement: a),
+                            ),
                           ),
                         ),
                       ),

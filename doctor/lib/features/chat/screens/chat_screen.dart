@@ -173,6 +173,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   List<dynamic> _messages = [];
   bool _isLoading = true;
+  late String _conversationId;
 
   static const Color primaryColor = Color(0xFFE7D7BC);
   static const Color backgroundColor = Color(0xFFFFFEFC);
@@ -181,15 +182,20 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    _conversationId = widget.conversationId;
     _fetchMessages();
   }
 
   Future<void> _fetchMessages() async {
+    if (_conversationId.isEmpty) {
+      if (mounted) setState(() => _isLoading = false);
+      return;
+    }
     setState(() => _isLoading = true);
 
     try {
       final res = await ApiClient.get(
-        '${ApiConstants.conversations}/${widget.conversationId}/messages',
+        '${ApiConstants.conversations}/$_conversationId/messages',
       );
 
       if (res.statusCode == 200 && mounted) {
@@ -221,6 +227,10 @@ class _ChatScreenState extends State<ChatScreen> {
     if (!mounted) return;
 
     if (res.statusCode == 201) {
+      final data = jsonDecode(res.body);
+      if (data['conversationId'] != null) {
+        _conversationId = data['conversationId'] as String;
+      }
       _fetchMessages();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(

@@ -229,6 +229,7 @@ class _ChatScreenState extends State<ChatScreen> {
   final _msgController = TextEditingController();
   List<dynamic> _messages = [];
   bool _isLoading = true;
+  late String _conversationId;
 
   // --------------------------------------------------------------------------
   // Brand color palette (matched to the Hello Baby design)
@@ -240,6 +241,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    _conversationId = widget.conversationId;
     _fetchMessages();
   }
 
@@ -247,10 +249,14 @@ class _ChatScreenState extends State<ChatScreen> {
   // Fetches messages for the current conversation.
   // --------------------------------------------------------------------------
   Future<void> _fetchMessages() async {
+    if (_conversationId.isEmpty) {
+      if (mounted) setState(() => _isLoading = false);
+      return;
+    }
     setState(() => _isLoading = true);
     try {
       final res = await ApiClient.get(
-        '${ApiConstants.conversations}/${widget.conversationId}/messages',
+        '${ApiConstants.conversations}/$_conversationId/messages',
       );
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
@@ -274,6 +280,10 @@ class _ChatScreenState extends State<ChatScreen> {
       'content': text,
     });
     if (res.statusCode == 201) {
+      final data = jsonDecode(res.body);
+      if (data['conversationId'] != null) {
+        _conversationId = data['conversationId'] as String;
+      }
       _fetchMessages();
     }
   }
