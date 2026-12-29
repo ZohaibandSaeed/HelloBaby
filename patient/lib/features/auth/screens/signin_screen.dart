@@ -24,6 +24,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/api_constants.dart';
 import '../../../core/services/api_client.dart';
+import '../../../core/services/google_auth_service.dart';
 import '../../dashboard/screens/patient_dashboard_screen.dart';
 import 'forgot_password_screen.dart';
 import 'signup_screen.dart';
@@ -131,10 +132,29 @@ class _SigninScreenState extends State<SigninScreen> {
   // --------------------------------------------------------------------------
   // Placeholder action for social sign-in providers.
   // --------------------------------------------------------------------------
-  void _onSocialSignIn(String provider) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$provider sign-in is not connected yet')),
-    );
+  void _onSocialSignIn(String provider) async {
+    if (provider != 'Google') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$provider sign-in is not connected yet')),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    final error = await GoogleAuthService.signInWithGoogle();
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (error == null) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const PatientDashboardScreen()),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error)),
+      );
+    }
   }
 
   // --------------------------------------------------------------------------
