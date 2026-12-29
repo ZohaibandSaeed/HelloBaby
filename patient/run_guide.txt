@@ -1,0 +1,16 @@
+HELLO BABY - PATIENT APP RUN GUIDE
+==================================
+Path: frontend/patient
+
+1. Create .env file inside frontend/patient/ and add:
+API_BASE_URL=https://hello-baby-backend.vercel.app
+
+(For local backend: http://localhost:5000 on iOS/Web/macOS, or http://10.0.2.2:5000 on Android Emulator)
+
+2. Commands:
+cd frontend/patient
+flutter pub get
+flutter run
+
+3. Build Release APK (local):
+flutter build apk --release

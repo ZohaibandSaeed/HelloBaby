@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/services/api_client.dart';
 import '../../dashboard/screens/doctor_dashboard_screen.dart';
+import 'forgot_password_screen.dart';
 import 'signup_screen.dart';
 
 class SigninScreen extends StatefulWidget {
@@ -213,7 +214,22 @@ class _SigninScreenState extends State<SigninScreen> {
                 ),
               ),
 
-              const SizedBox(height: 24),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const ForgotPasswordScreen(),
+                      ),
+                    );
+                  },
+                  child: const Text('Forgot Password?'),
+                ),
+              ),
+
+              const SizedBox(height: 12),
 
               // Sign In Button
               FilledButton(

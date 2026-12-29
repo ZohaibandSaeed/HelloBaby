@@ -25,6 +25,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/services/api_client.dart';
 import '../../dashboard/screens/patient_dashboard_screen.dart';
+import 'forgot_password_screen.dart';
 import 'signup_screen.dart';
 
 class SigninScreen extends StatefulWidget {
@@ -121,8 +122,9 @@ class _SigninScreenState extends State<SigninScreen> {
   // Placeholder action for the "Forgot Password?" link.
   // --------------------------------------------------------------------------
   void _onForgotPassword() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Forgot password flow coming soon')),
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
     );
   }
 
