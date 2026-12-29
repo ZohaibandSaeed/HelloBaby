@@ -48,10 +48,22 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
     }
   }
 
-  Future<void> _respondProposal(String id, String action) async {
+  Future<void> _respondProposal(
+    String id,
+    String action, {
+    double? counterAmount,
+    String? doctorNotes,
+  }) async {
+    final body = <String, dynamic>{
+      'action': action,
+      if (counterAmount != null) 'counterAmount': counterAmount,
+      if (doctorNotes != null && doctorNotes.isNotEmpty)
+        'doctorNotes': doctorNotes,
+    };
+
     final res = await ApiClient.patch(
       '${ApiConstants.agreements}/$id/respond',
-      {'action': action},
+      body,
     );
 
     if (!mounted) return;
@@ -62,7 +74,9 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
       SnackBar(
         content: Text(
           res.statusCode == 200
-              ? 'Proposal ${action.toLowerCase()}ed'
+              ? (action == 'COUNTER'
+                  ? 'Counter offer sent to patient'
+                  : 'Proposal ${action.toLowerCase()}ed')
               : (data['error'] ?? 'Action failed'),
         ),
       ),
@@ -71,6 +85,78 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
     if (res.statusCode == 200) {
       _fetchDashboard();
     }
+  }
+
+  void _openCounterOfferDialog(Map<String, dynamic> p) {
+    final amountController = TextEditingController(
+      text: '${p['totalAmount'] ?? ''}',
+    );
+    final notesController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: backgroundColor,
+        title: const Text(
+          'Send Final Proposal',
+          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Plan (locked): ${p['paymentPlanType']} (${p['episodesCount'] ?? 1} episode(s))',
+                style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: amountController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Final Total Amount',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: notesController,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Doctor Notes (optional)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel', style: TextStyle(color: Colors.black)),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: primaryColor,
+              foregroundColor: Colors.black,
+            ),
+            onPressed: () {
+              final amount = double.tryParse(amountController.text.trim());
+              if (amount == null || amount <= 0) return;
+              Navigator.pop(ctx);
+              _respondProposal(
+                p['id'],
+                'COUNTER',
+                counterAmount: amount,
+                doctorNotes: notesController.text.trim(),
+              );
+            },
+            child: const Text('Send Offer'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _logout() async {
@@ -281,42 +367,79 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                                 ),
                               ],
 
-                              const SizedBox(height: 16),
-
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  OutlinedButton(
-                                    onPressed: () =>
-                                        _respondProposal(p['id'], 'REJECT'),
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: Colors.black,
-                                      side: BorderSide(
-                                        color: Colors.grey.shade400,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                    ),
-                                    child: const Text('Reject'),
+                              if (p['status'] == 'COUNTERED') ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Original: ${p['proposedAmount'] ?? p['totalAmount']} → Your Offer: ${p['totalAmount']}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.black,
                                   ),
-
-                                  const SizedBox(width: 8),
-
-                                  FilledButton(
-                                    onPressed: () =>
-                                        _respondProposal(p['id'], 'ACCEPT'),
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: primaryColor,
-                                      foregroundColor: Colors.black,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                    ),
-                                    child: const Text('Accept'),
+                                ),
+                                const SizedBox(height: 10),
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: Chip(
+                                    label: const Text('Waiting for Patient'),
+                                    backgroundColor: primaryColor,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ] else ...[
+                                const SizedBox(height: 16),
+
+                                Wrap(
+                                  alignment: WrapAlignment.end,
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    OutlinedButton(
+                                      onPressed: () =>
+                                          _respondProposal(p['id'], 'REJECT'),
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: Colors.black,
+                                        side: BorderSide(
+                                          color: Colors.grey.shade400,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                      child: const Text('Reject'),
+                                    ),
+
+                                    OutlinedButton(
+                                      onPressed: () =>
+                                          _openCounterOfferDialog(p),
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: Colors.black,
+                                        side: const BorderSide(
+                                          color: Colors.black54,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                      child: const Text('Counter Offer'),
+                                    ),
+
+                                    FilledButton(
+                                      onPressed: () =>
+                                          _respondProposal(p['id'], 'ACCEPT'),
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: primaryColor,
+                                        foregroundColor: Colors.black,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                      child: const Text('Accept'),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ],
                           ),
                         ),

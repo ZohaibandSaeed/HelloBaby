@@ -534,58 +534,144 @@ class _PatientDashboardScreenState extends State<PatientDashboardScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFEAEAEA)),
+                          border: Border.all(
+                            color: p['status'] == 'COUNTERED'
+                                ? _burgundy
+                                : const Color(0xFFEAEAEA),
+                          ),
                         ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.hourglass_top,
-                              color: _burgundy,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
+                        child: p['status'] == 'COUNTERED'
+                            ? Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Dr. ${p['doctor']?['fullName'] ?? 'Doctor'}',
+                                    'Dr. ${p['doctor']?['fullName'] ?? 'Doctor'} sent a final offer',
                                     style: const TextStyle(
                                       fontSize: 14.5,
                                       fontWeight: FontWeight.w700,
                                       color: _inkDark,
                                     ),
                                   ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Your Offer: ${p['proposedAmount'] ?? p['totalAmount']} → Final Offer: ${p['totalAmount']}',
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: _burgundy,
+                                    ),
+                                  ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    'Amount: ${p['totalAmount']} • ${p['paymentPlanType']}',
+                                    'Plan: ${p['paymentPlanType']} (${p['episodesCount'] ?? 1} episode(s))',
                                     style: TextStyle(
                                       fontSize: 12.5,
                                       color: Colors.grey.shade600,
                                     ),
                                   ),
+                                  if (p['doctorNotes'] != null) ...[
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Doctor Notes: ${p['doctorNotes']}',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        color: Colors.grey.shade700,
+                                      ),
+                                    ),
+                                  ],
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      OutlinedButton(
+                                        onPressed: () => _respondCounterOffer(
+                                          p['id'],
+                                          'REJECT',
+                                        ),
+                                        style: OutlinedButton.styleFrom(
+                                          foregroundColor: _burgundy,
+                                          side: const BorderSide(
+                                            color: _burgundy,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                          ),
+                                        ),
+                                        child: const Text('Reject'),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      ElevatedButton(
+                                        onPressed: () => _respondCounterOffer(
+                                          p['id'],
+                                          'ACCEPT',
+                                        ),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: _burgundy,
+                                          foregroundColor: Colors.white,
+                                          elevation: 0,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                          ),
+                                        ),
+                                        child: const Text('Accept'),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              )
+                            : Row(
+                                children: [
+                                  const Icon(
+                                    Icons.hourglass_top,
+                                    color: _burgundy,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Dr. ${p['doctor']?['fullName'] ?? 'Doctor'}',
+                                          style: const TextStyle(
+                                            fontSize: 14.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: _inkDark,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          'Amount: ${p['totalAmount']} • ${p['paymentPlanType']}',
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            color: Colors.grey.shade600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFFF3CD),
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: const Text(
+                                      'PENDING',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF8A6D3B),
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFFF3CD),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: const Text(
-                                'PENDING',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF8A6D3B),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                   ],
