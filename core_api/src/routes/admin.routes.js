@@ -1,5 +1,5 @@
 const express = require('express');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const adminController = require('../controllers/admin.controller');
 const { authenticate, authorize } = require('../middleware/auth.middleware');
 
