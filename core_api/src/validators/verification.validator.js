@@ -1,3 +1,5 @@
+const { z } = require('zod');
+
 const DOC_FIELD_TO_TYPE = {
   cnicFront: 'CNIC_FRONT',
   cnicBack: 'CNIC_BACK',
@@ -49,10 +51,33 @@ function extractAndValidateDoctorDocs(filesObj) {
   return { documents };
 }
 
+const VERIFICATION_STATUSES = [
+  'DOCUMENTS_REQUIRED',
+  'PENDING_OCR',
+  'AUTO_APPROVED',
+  'AUTO_BLOCKED',
+  'ADMIN_APPROVED',
+  'ADMIN_REJECTED',
+];
+
+const adminDecisionSchema = z.object({
+  decision: z.enum(['APPROVE', 'REJECT'], {
+    error: 'decision must be APPROVE or REJECT',
+  }),
+  remarks: z.string().trim().max(1000).optional(),
+});
+
+const listVerificationsQuerySchema = z.object({
+  status: z.enum(VERIFICATION_STATUSES).optional(),
+});
+
 module.exports = {
   DOC_FIELD_TO_TYPE,
   REQUIRED_DOC_FIELDS,
   MIN_DOCS_COUNT,
   MAX_DOCS_COUNT,
+  VERIFICATION_STATUSES,
   extractAndValidateDoctorDocs,
+  adminDecisionSchema,
+  listVerificationsQuerySchema,
 };
