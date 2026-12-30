@@ -17,10 +17,6 @@ const env = {
     privateKey: process.env.IMAGEKIT_PRIVATE_KEY || '',
     urlEndpoint: process.env.IMAGEKIT_URL_ENDPOINT || '',
   },
-  ocrGemini: {
-    apiKey: process.env.OCR_GEMINI_API_KEY || '',
-    model: process.env.OCR_GEMINI_MODEL || 'gemini-3.8-flash',
-  },
   google: {
     patientWebClientId: process.env.GOOGLE_PATIENT_WEB_CLIENT_ID || '',
     doctorWebClientId: process.env.GOOGLE_DOCTOR_WEB_CLIENT_ID || '',

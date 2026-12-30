@@ -1,5 +1,6 @@
 const prisma = require('../config/db');
 const imagekit = require('../config/imagekit');
+const { runDoctorDocsOcr } = require('../services/ocr.service');
 const {
   extractAndValidateDoctorDocs,
 } = require('../validators/verification.validator');
@@ -71,9 +72,96 @@ async function uploadDoctorDocuments(req, res, next) {
       return created;
     });
 
+    // Run automated Gemini 3.8 Flash OCR verification via ai_service
+    const ocrResult = await runDoctorDocsOcr({
+      doctorFullName: doctor.fullName,
+      documents: verification.documents,
+    });
+
+    if (ocrResult.ok && ocrResult.data) {
+      const {
+        verdict,
+        confidence,
+        summary,
+        nameMatch,
+        extractedDocs,
+        flags,
+      } = ocrResult.data;
+
+      const isAllowed = verdict === 'ALLOW';
+      const nextStatus = isAllowed ? 'AUTO_APPROVED' : 'AUTO_BLOCKED';
+
+      const updatedVerification = await prisma.$transaction(async (tx) => {
+        const updated = await tx.doctorVerification.update({
+          where: { id: verification.id },
+          data: {
+            status: nextStatus,
+            ocrVerdict: verdict,
+            ocrConfidence: typeof confidence === 'number' ? confidence : null,
+            ocrSummary: summary || null,
+            ocrDetails: {
+              nameMatch: nameMatch || null,
+              extractedDocs: extractedDocs || [],
+              flags: Array.isArray(flags) ? flags : [],
+            },
+          },
+          include: {
+            documents: {
+              orderBy: { createdAt: 'asc' },
+            },
+          },
+        });
+
+        await tx.doctorProfile.update({
+          where: { id: doctor.id },
+          data: {
+            verificationStatus: nextStatus,
+            isVerified: isAllowed,
+          },
+        });
+
+        return updated;
+      });
+
+      return res.status(201).json({
+        message: isAllowed
+          ? 'Documents passed OCR check. Temporarily allowed pending final admin review.'
+          : 'Documents flagged by OCR check. Temporarily blocked pending admin review or re-upload.',
+        verification: updatedVerification,
+      });
+    }
+
+    // Safe fallback if ai_service is unavailable or timed out
+    const fallbackVerification = await prisma.$transaction(async (tx) => {
+      const updated = await tx.doctorVerification.update({
+        where: { id: verification.id },
+        data: {
+          status: 'PENDING_OCR',
+          ocrVerdict: 'ERROR',
+          ocrSummary: `OCR check could not complete: ${ocrResult.error}`,
+        },
+        include: {
+          documents: {
+            orderBy: { createdAt: 'asc' },
+          },
+        },
+      });
+
+      await tx.doctorProfile.update({
+        where: { id: doctor.id },
+        data: {
+          verificationStatus: 'PENDING_OCR',
+          isVerified: false,
+        },
+      });
+
+      return updated;
+    });
+
     return res.status(201).json({
-      message: 'Documents uploaded successfully and queued for OCR verification',
-      verification,
+      message:
+        'Documents uploaded, but automated OCR service is currently unavailable. Pending manual/retry review.',
+      verification: fallbackVerification,
     });
   } catch (err) {
     // Cleanup orphaned ImageKit uploads if DB save failed
