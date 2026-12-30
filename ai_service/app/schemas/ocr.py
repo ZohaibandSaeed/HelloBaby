@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -32,19 +32,19 @@ class ExtractedDoc(BaseModel):
         ...,
         description="Whether text in the document is clear enough to verify.",
     )
-    holderName: str | None = Field(
+    holderName: Optional[str] = Field(
         default=None,
         description="Full name of the person extracted from this document.",
     )
-    identifier: str | None = Field(
+    identifier: Optional[str] = Field(
         default=None,
         description="CNIC number, registration number, or degree/roll number if visible.",
     )
-    institution: str | None = Field(
+    institution: Optional[str] = Field(
         default=None,
         description="University, board, hospital, or issuing authority if visible.",
     )
-    issueYear: str | None = Field(
+    issueYear: Optional[str] = Field(
         default=None,
         description="Year of issuance or graduation if visible.",
     )
@@ -60,9 +60,9 @@ class NameMatchResult(BaseModel):
         description="True if CNIC, MBBS degree, Specialization degree, and profile name refer to the same person (allowing minor title/spelling differences like 'Dr.').",
     )
     profileName: str
-    cnicName: str | None = None
-    mbbsName: str | None = None
-    specializationName: str | None = None
+    cnicName: Optional[str] = None
+    mbbsName: Optional[str] = None
+    specializationName: Optional[str] = None
     notes: str = ""
 
 
