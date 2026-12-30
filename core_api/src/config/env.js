@@ -17,6 +17,12 @@ const env = {
     privateKey: process.env.IMAGEKIT_PRIVATE_KEY || '',
     urlEndpoint: process.env.IMAGEKIT_URL_ENDPOINT || '',
   },
+  google: {
+    patientWebClientId: process.env.GOOGLE_PATIENT_WEB_CLIENT_ID || '',
+    doctorWebClientId: process.env.GOOGLE_DOCTOR_WEB_CLIENT_ID || '',
+    patientAndroidClientId: process.env.GOOGLE_PATIENT_ANDROID_CLIENT_ID || '',
+    doctorAndroidClientId: process.env.GOOGLE_DOCTOR_ANDROID_CLIENT_ID || '',
+  },
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET || 'dev_access_secret',
     refreshSecret: process.env.JWT_REFRESH_SECRET || 'dev_refresh_secret',

@@ -1,5 +1,5 @@
 const express = require('express');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const authController = require('../controllers/auth.controller');
 const { authenticate } = require('../middleware/auth.middleware');
 
@@ -175,5 +175,70 @@ router.post('/logout', authenticate, authController.logout);
  *         description: Unauthorized
  */
 router.get('/me', authenticate, authController.me);
+
+/**
+ * @swagger
+ * /api/v1/auth/forgot-password:
+ *   post:
+ *     summary: Reset password using email and new password
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - newPassword
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: patient@example.com
+ *               newPassword:
+ *                 type: string
+ *                 minLength: 8
+ *                 example: NewStrongPass123
+ *     responses:
+ *       200:
+ *         description: Password updated successfully
+ *       400:
+ *         description: Validation failed
+ *       404:
+ *         description: No account found with this email
+ */
+router.post('/forgot-password', authLimiter, authController.forgotPassword);
+
+/**
+ * @swagger
+ * /api/v1/auth/google:
+ *   post:
+ *     summary: Sign in or Sign up with Google OAuth ID token
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - idToken
+ *               - role
+ *             properties:
+ *               idToken:
+ *                 type: string
+ *               role:
+ *                 type: string
+ *                 enum: [PATIENT, DOCTOR]
+ *     responses:
+ *       200:
+ *         description: Authenticated successfully (returns user, accessToken, refreshToken)
+ *       401:
+ *         description: Invalid Google token
+ *       403:
+ *         description: Email already registered with a different role
+ */
+router.post('/google', authLimiter, authController.googleAuth);
 
 module.exports = router;

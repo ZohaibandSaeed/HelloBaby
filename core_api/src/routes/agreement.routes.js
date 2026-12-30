@@ -80,7 +80,59 @@ router.get('/', authenticate, agreementController.listAgreements);
  * @swagger
  * /api/v1/agreements/{id}/respond:
  *   patch:
- *     summary: Accept or Reject a pending proposal (Doctor only)
+ *     summary: Accept, Reject, or Counter a pending proposal (Doctor only)
+ *     tags: [Agreements]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - action
+ *             properties:
+ *               action:
+ *                 type: string
+ *                 enum: [ACCEPT, REJECT, COUNTER]
+ *               counterAmount:
+ *                 type: number
+ *                 description: Required when action is COUNTER. Doctor can ONLY change the total amount (paymentPlanType and episodesCount remain locked).
+ *                 example: 18000
+ *               doctorNotes:
+ *                 type: string
+ *                 description: Optional notes from doctor when sending a counter offer
+ *               rejectionReason:
+ *                 type: string
+ *                 description: Optional reason when rejecting
+ *     responses:
+ *       200:
+ *         description: Proposal accepted, rejected, or countered
+ *       403:
+ *         description: Forbidden (Doctors only)
+ *       404:
+ *         description: Proposal not found
+ */
+router.patch(
+  '/:id/respond',
+  authenticate,
+  authorize('DOCTOR'),
+  agreementController.respondToProposal
+);
+
+/**
+ * @swagger
+ * /api/v1/agreements/{id}/patient-respond:
+ *   patch:
+ *     summary: Accept or Reject a Doctor's counter offer (Patient only)
  *     tags: [Agreements]
  *     security:
  *       - BearerAuth: []
@@ -108,17 +160,19 @@ router.get('/', authenticate, agreementController.listAgreements);
  *                 description: Optional reason when rejecting
  *     responses:
  *       200:
- *         description: Proposal accepted (payment episodes created & primaryDoctor set) or rejected
+ *         description: Counter offer accepted (payment episodes created & primaryDoctor set) or rejected
+ *       400:
+ *         description: Proposal is not in COUNTERED state
  *       403:
- *         description: Forbidden (Doctors only)
+ *         description: Forbidden (Patients only)
  *       404:
  *         description: Proposal not found
  */
 router.patch(
-  '/:id/respond',
+  '/:id/patient-respond',
   authenticate,
-  authorize('DOCTOR'),
-  agreementController.respondToProposal
+  authorize('PATIENT'),
+  agreementController.patientRespondToProposal
 );
 
 module.exports = router;

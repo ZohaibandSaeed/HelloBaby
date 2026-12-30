@@ -25,9 +25,30 @@ const createProposalSchema = z
     { message: 'episodesCount does not match paymentPlanType' }
   );
 
-const respondProposalSchema = z.object({
+const respondProposalSchema = z
+  .object({
+    action: z.enum(['ACCEPT', 'REJECT', 'COUNTER']),
+    rejectionReason: z.string().max(500).optional(),
+    counterAmount: z.number().positive('Counter amount must be greater than 0').optional(),
+    doctorNotes: z.string().max(1000).optional(),
+  })
+  .refine(
+    (data) => {
+      if (data.action === 'COUNTER' && !data.counterAmount) {
+        return false;
+      }
+      return true;
+    },
+    { message: 'counterAmount is required when action is COUNTER' }
+  );
+
+const patientRespondSchema = z.object({
   action: z.enum(['ACCEPT', 'REJECT']),
   rejectionReason: z.string().max(500).optional(),
 });
 
-module.exports = { createProposalSchema, respondProposalSchema };
+module.exports = {
+  createProposalSchema,
+  respondProposalSchema,
+  patientRespondSchema,
+};

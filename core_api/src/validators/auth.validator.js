@@ -7,7 +7,7 @@ const signupSchema = z.object({
     .min(8, 'Password must be at least 8 characters')
     .max(72, 'Password must be at most 72 characters'),
   role: z.enum(['PATIENT', 'DOCTOR'], {
-    errorMap: () => ({ message: 'Role must be PATIENT or DOCTOR' }),
+    error: 'Role must be PATIENT or DOCTOR',
   }),
   fullName: z.string().min(2, 'Full name must be at least 2 characters').trim(),
   phone: z.string().optional(),
@@ -28,4 +28,25 @@ const refreshSchema = z.object({
   refreshToken: z.string().min(1, 'Refresh token is required'),
 });
 
-module.exports = { signupSchema, signinSchema, refreshSchema };
+const forgotPasswordSchema = z.object({
+  email: z.string().email('Invalid email address').toLowerCase().trim(),
+  newPassword: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(72, 'Password must be at most 72 characters'),
+});
+
+const googleAuthSchema = z.object({
+  idToken: z.string().min(1, 'Google idToken is required'),
+  role: z.enum(['PATIENT', 'DOCTOR'], {
+    error: 'Role must be PATIENT or DOCTOR',
+  }),
+});
+
+module.exports = {
+  signupSchema,
+  signinSchema,
+  refreshSchema,
+  forgotPasswordSchema,
+  googleAuthSchema,
+};
