@@ -70,6 +70,14 @@ async function createProposal(req, res, next) {
     if (!doctor) {
       return res.status(404).json({ error: 'Doctor not found' });
     }
+    if (
+      doctor.verificationStatus === 'AUTO_BLOCKED' ||
+      doctor.verificationStatus === 'ADMIN_REJECTED'
+    ) {
+      return res.status(403).json({
+        error: 'This doctor is currently blocked and cannot accept proposals',
+      });
+    }
 
     const existingOpen = await prisma.agreement.findFirst({
       where: {
@@ -182,6 +190,16 @@ async function respondToProposal(req, res, next) {
         },
       });
       return res.json({ agreement: rejected });
+    }
+
+    if (
+      doctor.verificationStatus === 'AUTO_BLOCKED' ||
+      doctor.verificationStatus === 'ADMIN_REJECTED'
+    ) {
+      return res.status(403).json({
+        error:
+          'Your verification is currently blocked/rejected. Please re-upload your documents or wait for admin review.',
+      });
     }
 
     if (data.action === 'COUNTER') {

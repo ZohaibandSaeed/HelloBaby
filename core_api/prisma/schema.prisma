@@ -50,6 +50,23 @@ enum QuizSubmissionStatus {
   GRADED
 }
 
+enum VerificationDocType {
+  CNIC_FRONT
+  CNIC_BACK
+  MBBS_DEGREE
+  SPECIALIZATION_DEGREE
+  OTHER
+}
+
+enum VerificationStatus {
+  DOCUMENTS_REQUIRED
+  PENDING_OCR
+  AUTO_APPROVED
+  AUTO_BLOCKED
+  ADMIN_APPROVED
+  ADMIN_REJECTED
+}
+
 model User {
   id               String          @id @default(uuid())
   email            String          @unique
@@ -84,20 +101,56 @@ model PatientProfile {
 }
 
 model DoctorProfile {
-  id              String           @id @default(uuid())
-  userId          String           @unique
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  fullName        String
-  phone           String?
-  specialization  String?
-  experienceYears Int?
-  bio             String?
-  isVerified      Boolean          @default(false)
-  primaryPatients PatientProfile[] @relation("PrimaryDoctor")
-  agreements      Agreement[]
-  quizSubmissions QuizSubmission[]
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  id                 String               @id @default(uuid())
+  userId             String               @unique
+  user               User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName           String
+  phone              String?
+  specialization     String?
+  experienceYears    Int?
+  bio                String?
+  isVerified         Boolean              @default(false)
+  verificationStatus VerificationStatus   @default(DOCUMENTS_REQUIRED)
+  primaryPatients    PatientProfile[]     @relation("PrimaryDoctor")
+  agreements         Agreement[]
+  quizSubmissions    QuizSubmission[]
+  verifications      DoctorVerification[]
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+}
+
+model DoctorVerification {
+  id            String             @id @default(uuid())
+  doctorId      String
+  doctor        DoctorProfile      @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  status        VerificationStatus @default(PENDING_OCR)
+  ocrVerdict    String?
+  ocrConfidence Float?
+  ocrSummary    String?
+  ocrDetails    Json?
+  adminRemarks  String?
+  reviewedById  String?
+  reviewedAt    DateTime?
+  documents     DoctorDocument[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([doctorId, createdAt])
+  @@index([status])
+}
+
+model DoctorDocument {
+  id             String              @id @default(uuid())
+  verificationId String
+  verification   DoctorVerification  @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+  docType        VerificationDocType
+  fileUrl        String
+  fileId         String
+  mimeType       String
+  originalName   String
+  createdAt      DateTime            @default(now())
+
+  @@index([verificationId])
 }
 
 model Agreement {

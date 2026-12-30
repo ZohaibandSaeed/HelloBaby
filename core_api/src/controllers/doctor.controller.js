@@ -6,7 +6,10 @@ async function listDoctors(req, res, next) {
     const take = Math.min(Number(limit) || 20, 50);
     const skip = (Math.max(Number(page) || 1, 1) - 1) * take;
 
-    const where = {};
+    const where = {
+      user: { isActive: true },
+      verificationStatus: { notIn: ['AUTO_BLOCKED', 'ADMIN_REJECTED'] },
+    };
     if (specialization) {
       where.specialization = { contains: String(specialization), mode: 'insensitive' };
     }
@@ -30,6 +33,7 @@ async function listDoctors(req, res, next) {
           experienceYears: true,
           bio: true,
           isVerified: true,
+          verificationStatus: true,
         },
       }),
       prisma.doctorProfile.count({ where }),
