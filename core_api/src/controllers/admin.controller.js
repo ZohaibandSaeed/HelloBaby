@@ -259,6 +259,81 @@ async function updateUserStatus(req, res, next) {
   }
 }
 
+async function listPayments(req, res, next) {
+  try {
+    const { status, doctorId, patientId } = req.query;
+
+    const where = {};
+    if (status === 'PENDING' || status === 'PAID') {
+      where.status = status;
+    }
+    if (doctorId || patientId) {
+      where.agreement = {
+        ...(doctorId ? { doctorId: String(doctorId) } : {}),
+        ...(patientId ? { patientId: String(patientId) } : {}),
+      };
+    }
+
+    const payments = await prisma.paymentEpisode.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        agreement: {
+          select: {
+            id: true,
+            totalAmount: true,
+            paymentPlanType: true,
+            episodesCount: true,
+            status: true,
+            patient: {
+              select: {
+                id: true,
+                fullName: true,
+                user: { select: { id: true, email: true } },
+              },
+            },
+            doctor: {
+              select: {
+                id: true,
+                fullName: true,
+                specialization: true,
+                user: { select: { id: true, email: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    const summary = payments.reduce(
+      (acc, p) => {
+        acc.totalEpisodes += 1;
+        acc.totalAmount += p.amount;
+        if (p.status === 'PAID') {
+          acc.paidCount += 1;
+          acc.paidAmount += p.amount;
+        } else {
+          acc.pendingCount += 1;
+          acc.pendingAmount += p.amount;
+        }
+        return acc;
+      },
+      {
+        totalEpisodes: 0,
+        totalAmount: 0,
+        paidCount: 0,
+        paidAmount: 0,
+        pendingCount: 0,
+        pendingAmount: 0,
+      }
+    );
+
+    return res.json({ summary, payments });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   login,
   me,
@@ -268,4 +343,5 @@ module.exports = {
   listDoctors,
   listPatients,
   updateUserStatus,
+  listPayments,
 };

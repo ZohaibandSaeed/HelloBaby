@@ -257,4 +257,41 @@ router.patch(
   adminController.updateUserStatus
 );
 
+/**
+ * @swagger
+ * /api/v1/admin/payments:
+ *   get:
+ *     summary: Trace all payments between Patients and Doctors with summary (Admin & Super Admin)
+ *     tags: [Admin]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [PENDING, PAID]
+ *       - in: query
+ *         name: doctorId
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *       - in: query
+ *         name: patientId
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Payment summary and full list of payment episodes with patient & doctor details
+ *       403:
+ *         description: Forbidden
+ */
+router.get(
+  '/payments',
+  authenticate,
+  authorize('ADMIN', 'SUPER_ADMIN'),
+  adminController.listPayments
+);
+
 module.exports = router;
