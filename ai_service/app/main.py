@@ -4,6 +4,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+from app.routes.ocr import router as ocr_router
+
 app = FastAPI(
     title="Hello Baby AI Service",
     description="AI & ML service for pregnancy guidance",
@@ -17,6 +19,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(ocr_router)
 
 
 @app.get("/health")

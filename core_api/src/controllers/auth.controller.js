@@ -92,6 +92,9 @@ async function signup(req, res, next) {
     return res.status(201).json({
       user: sanitizeUser(user),
       ...tokens,
+      ...(user.role === 'DOCTOR'
+        ? { nextStep: 'UPLOAD_VERIFICATION_DOCS' }
+        : {}),
     });
   } catch (err) {
     return next(err);
@@ -121,6 +124,12 @@ async function signin(req, res, next) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
+    if (!user.isActive) {
+      return res.status(403).json({
+        error: 'Your account has been blocked by an admin',
+      });
+    }
+
     const tokens = buildTokenPair(user);
     const refreshTokenHash = await hashPassword(tokens.refreshToken);
 
@@ -129,9 +138,16 @@ async function signin(req, res, next) {
       data: { refreshTokenHash },
     });
 
+    const nextStep =
+      user.role === 'DOCTOR' &&
+      user.doctorProfile?.verificationStatus === 'DOCUMENTS_REQUIRED'
+        ? 'UPLOAD_VERIFICATION_DOCS'
+        : null;
+
     return res.json({
       user: sanitizeUser(user),
       ...tokens,
+      ...(nextStep ? { nextStep } : {}),
     });
   } catch (err) {
     return next(err);
@@ -277,6 +293,12 @@ async function googleAuth(req, res, next) {
         });
       }
 
+      if (!user.isActive) {
+        return res.status(403).json({
+          error: 'Your account has been blocked by an admin',
+        });
+      }
+
       if (!user.googleId) {
         user = await prisma.user.update({
           where: { id: user.id },
@@ -323,9 +345,16 @@ async function googleAuth(req, res, next) {
       data: { refreshTokenHash },
     });
 
+    const nextStep =
+      user.role === 'DOCTOR' &&
+      user.doctorProfile?.verificationStatus === 'DOCUMENTS_REQUIRED'
+        ? 'UPLOAD_VERIFICATION_DOCS'
+        : null;
+
     return res.json({
       user: sanitizeUser(user),
       ...tokens,
+      ...(nextStep ? { nextStep } : {}),
     });
   } catch (err) {
     return next(err);
