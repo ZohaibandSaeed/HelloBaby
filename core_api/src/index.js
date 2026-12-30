@@ -9,6 +9,7 @@ const agreementRoutes = require('./routes/agreement.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
 const chatRoutes = require('./routes/chat.routes');
 const reportRoutes = require('./routes/report.routes');
+const adminRoutes = require('./routes/admin.routes');
 const errorHandler = require('./middleware/error.middleware');
 
 const app = express();
@@ -62,6 +63,7 @@ app.use('/api/v1/agreements', agreementRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/chat', chatRoutes);
 app.use('/api/v1/reports', reportRoutes);
+app.use('/api/v1/admin', adminRoutes);
 
 // Global error handler
 app.use(errorHandler);

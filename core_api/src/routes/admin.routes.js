@@ -1,0 +1,260 @@
+const express = require('express');
+const rateLimit = require('express-rate-limit');
+const adminController = require('../controllers/admin.controller');
+const { authenticate, authorize } = require('../middleware/auth.middleware');
+
+const router = express.Router();
+
+const adminAuthLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many login attempts, please try again later.' },
+});
+
+/**
+ * @swagger
+ * tags:
+ *   name: Admin
+ *   description: Rigid Admin & Super Admin Portal APIs
+ */
+
+/**
+ * @swagger
+ * /api/v1/admin/auth/login:
+ *   post:
+ *     summary: Admin / Super Admin login (strictly rejects Patient & Doctor accounts)
+ *     tags: [Admin]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - password
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: admin@hellobaby.com
+ *               password:
+ *                 type: string
+ *                 example: admin123
+ *     responses:
+ *       200:
+ *         description: Logged in successfully (returns user, accessToken, refreshToken)
+ *       401:
+ *         description: Invalid admin credentials
+ *       403:
+ *         description: Access denied (non-admin account)
+ */
+router.post('/auth/login', adminAuthLimiter, adminController.login);
+
+/**
+ * @swagger
+ * /api/v1/admin/me:
+ *   get:
+ *     summary: Get logged-in Admin or Super Admin profile
+ *     tags: [Admin]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Current admin profile
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden
+ */
+router.get(
+  '/me',
+  authenticate,
+  authorize('ADMIN', 'SUPER_ADMIN'),
+  adminController.me
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/admins:
+ *   post:
+ *     summary: Create a new simple Admin account (Super Admin only)
+ *     tags: [Admin]
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - password
+ *               - fullName
+ *             properties:
+ *               fullName:
+ *                 type: string
+ *                 example: Sara Ahmed
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: sara.admin@hellobaby.com
+ *               password:
+ *                 type: string
+ *                 minLength: 8
+ *                 example: AdminPass123
+ *     responses:
+ *       201:
+ *         description: Admin created successfully
+ *       403:
+ *         description: Super Admin only
+ *       409:
+ *         description: Email already registered
+ */
+router.post(
+  '/admins',
+  authenticate,
+  authorize('SUPER_ADMIN'),
+  adminController.createAdmin
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/admins:
+ *   get:
+ *     summary: List all simple Admin accounts (Super Admin only)
+ *     tags: [Admin]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: List of simple admins
+ *       403:
+ *         description: Super Admin only
+ */
+router.get(
+  '/admins',
+  authenticate,
+  authorize('SUPER_ADMIN'),
+  adminController.listAdmins
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/admins/{id}:
+ *   delete:
+ *     summary: Delete a simple Admin account (Super Admin only, cannot delete Super Admin)
+ *     tags: [Admin]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *     responses:
+ *       200:
+ *         description: Admin deleted successfully
+ *       403:
+ *         description: Super Admin cannot be deleted or insufficient permissions
+ *       404:
+ *         description: Admin not found
+ */
+router.delete(
+  '/admins/:id',
+  authenticate,
+  authorize('SUPER_ADMIN'),
+  adminController.deleteAdmin
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/doctors:
+ *   get:
+ *     summary: List all doctors (Admin & Super Admin)
+ *     tags: [Admin]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: List of all doctors with profiles and active/blocked status
+ *       403:
+ *         description: Forbidden
+ */
+router.get(
+  '/doctors',
+  authenticate,
+  authorize('ADMIN', 'SUPER_ADMIN'),
+  adminController.listDoctors
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/patients:
+ *   get:
+ *     summary: List all patients (Admin & Super Admin)
+ *     tags: [Admin]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: List of all patients with profiles and active/blocked status
+ *       403:
+ *         description: Forbidden
+ */
+router.get(
+  '/patients',
+  authenticate,
+  authorize('ADMIN', 'SUPER_ADMIN'),
+  adminController.listPatients
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/users/{id}/status:
+ *   patch:
+ *     summary: Block or Activate a Doctor or Patient account (Admin & Super Admin)
+ *     tags: [Admin]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: User ID of the Doctor or Patient
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - isActive
+ *             properties:
+ *               isActive:
+ *                 type: boolean
+ *                 example: false
+ *     responses:
+ *       200:
+ *         description: User status updated (blocked users have refresh token revoked)
+ *       403:
+ *         description: Forbidden
+ *       404:
+ *         description: User not found
+ */
+router.patch(
+  '/users/:id/status',
+  authenticate,
+  authorize('ADMIN', 'SUPER_ADMIN'),
+  adminController.updateUserStatus
+);
+
+module.exports = router;

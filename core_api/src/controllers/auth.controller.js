@@ -121,6 +121,12 @@ async function signin(req, res, next) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
+    if (!user.isActive) {
+      return res.status(403).json({
+        error: 'Your account has been blocked by an admin',
+      });
+    }
+
     const tokens = buildTokenPair(user);
     const refreshTokenHash = await hashPassword(tokens.refreshToken);
 
@@ -274,6 +280,12 @@ async function googleAuth(req, res, next) {
       if (user.role !== data.role) {
         return res.status(403).json({
           error: `This email is already registered as a ${user.role}`,
+        });
+      }
+
+      if (!user.isActive) {
+        return res.status(403).json({
+          error: 'Your account has been blocked by an admin',
         });
       }
 

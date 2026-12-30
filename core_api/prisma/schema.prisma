@@ -10,6 +10,8 @@ datasource db {
 enum Role {
   PATIENT
   DOCTOR
+  ADMIN
+  SUPER_ADMIN
 }
 
 enum AgreementStatus {
@@ -45,12 +47,14 @@ model User {
   googleId         String?         @unique
   authProvider     String          @default("LOCAL")
   role             Role
+  isActive         Boolean         @default(true)
   refreshTokenHash String?
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
 
   patientProfile   PatientProfile?
   doctorProfile    DoctorProfile?
+  adminProfile     AdminProfile?
 }
 
 model PatientProfile {
@@ -131,4 +135,14 @@ model MedicalReport {
   updatedAt  DateTime       @updatedAt
 
   @@index([patientId, isPublic])
+}
+
+model AdminProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName    String
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
