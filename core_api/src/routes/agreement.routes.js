@@ -80,7 +80,7 @@ router.get('/', authenticate, agreementController.listAgreements);
  * @swagger
  * /api/v1/agreements/{id}/respond:
  *   patch:
- *     summary: Accept or Reject a pending proposal (Doctor only)
+ *     summary: Accept, Reject, or Counter a pending proposal (Doctor only)
  *     tags: [Agreements]
  *     security:
  *       - BearerAuth: []

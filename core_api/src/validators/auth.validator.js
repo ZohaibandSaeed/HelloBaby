@@ -39,7 +39,7 @@ const forgotPasswordSchema = z.object({
 const googleAuthSchema = z.object({
   idToken: z.string().min(1, 'Google idToken is required'),
   role: z.enum(['PATIENT', 'DOCTOR'], {
-    errorMap: () => ({ message: 'Role must be PATIENT or DOCTOR' }),
+    error: 'Role must be PATIENT or DOCTOR',
   }),
 });
 

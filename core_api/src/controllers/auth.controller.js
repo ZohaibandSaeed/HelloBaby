@@ -92,6 +92,9 @@ async function signup(req, res, next) {
     return res.status(201).json({
       user: sanitizeUser(user),
       ...tokens,
+      ...(user.role === 'DOCTOR'
+        ? { nextStep: 'UPLOAD_VERIFICATION_DOCS' }
+        : {}),
     });
   } catch (err) {
     return next(err);
@@ -135,9 +138,16 @@ async function signin(req, res, next) {
       data: { refreshTokenHash },
     });
 
+    const nextStep =
+      user.role === 'DOCTOR' &&
+      user.doctorProfile?.verificationStatus === 'DOCUMENTS_REQUIRED'
+        ? 'UPLOAD_VERIFICATION_DOCS'
+        : null;
+
     return res.json({
       user: sanitizeUser(user),
       ...tokens,
+      ...(nextStep ? { nextStep } : {}),
     });
   } catch (err) {
     return next(err);
@@ -335,9 +345,16 @@ async function googleAuth(req, res, next) {
       data: { refreshTokenHash },
     });
 
+    const nextStep =
+      user.role === 'DOCTOR' &&
+      user.doctorProfile?.verificationStatus === 'DOCUMENTS_REQUIRED'
+        ? 'UPLOAD_VERIFICATION_DOCS'
+        : null;
+
     return res.json({
       user: sanitizeUser(user),
       ...tokens,
+      ...(nextStep ? { nextStep } : {}),
     });
   } catch (err) {
     return next(err);

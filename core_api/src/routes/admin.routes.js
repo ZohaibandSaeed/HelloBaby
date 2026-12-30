@@ -1,6 +1,7 @@
 const express = require('express');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const adminController = require('../controllers/admin.controller');
+const verificationController = require('../controllers/verification.controller');
 const { authenticate, authorize } = require('../middleware/auth.middleware');
 
 const router = express.Router();
@@ -292,6 +293,120 @@ router.get(
   authenticate,
   authorize('ADMIN', 'SUPER_ADMIN'),
   adminController.listPayments
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/verifications:
+ *   get:
+ *     summary: List all doctor document verifications with status summary (Admin & Super Admin)
+ *     tags: [Admin]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [DOCUMENTS_REQUIRED, PENDING_OCR, AUTO_APPROVED, AUTO_BLOCKED, ADMIN_APPROVED, ADMIN_REJECTED]
+ *         description: Filter verifications by status
+ *     responses:
+ *       200:
+ *         description: Summary counts and list of doctor verification submissions
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden (Admin & Super Admin only)
+ */
+router.get(
+  '/verifications',
+  authenticate,
+  authorize('ADMIN', 'SUPER_ADMIN'),
+  verificationController.adminListVerifications
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/verifications/{id}:
+ *   get:
+ *     summary: Get full doctor verification details, document URLs, and OCR summary (Admin & Super Admin)
+ *     tags: [Admin]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Verification ID
+ *     responses:
+ *       200:
+ *         description: Full verification record with documents and OCR breakdown
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden
+ *       404:
+ *         description: Verification record not found
+ */
+router.get(
+  '/verifications/:id',
+  authenticate,
+  authorize('ADMIN', 'SUPER_ADMIN'),
+  verificationController.adminGetVerificationById
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/verifications/{id}/decision:
+ *   patch:
+ *     summary: Approve or Reject a doctor verification — overrides OCR auto-allow or auto-block (Admin & Super Admin)
+ *     tags: [Admin]
+ *     security:
+ *       - BearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: uuid
+ *         description: Verification ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - decision
+ *             properties:
+ *               decision:
+ *                 type: string
+ *                 enum: [APPROVE, REJECT]
+ *                 example: APPROVE
+ *               remarks:
+ *                 type: string
+ *                 example: All documents manually verified and match PMDC records.
+ *     responses:
+ *       200:
+ *         description: Verification decision applied and doctor status synced
+ *       400:
+ *         description: Validation failed
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden
+ *       404:
+ *         description: Verification record not found
+ */
+router.patch(
+  '/verifications/:id/decision',
+  authenticate,
+  authorize('ADMIN', 'SUPER_ADMIN'),
+  verificationController.adminDecideVerification
 );
 
 module.exports = router;

@@ -181,7 +181,24 @@ async function listDoctors(req, res, next) {
         isActive: true,
         authProvider: true,
         createdAt: true,
-        doctorProfile: true,
+        doctorProfile: {
+          include: {
+            verifications: {
+              orderBy: { createdAt: 'desc' },
+              take: 1,
+              select: {
+                id: true,
+                status: true,
+                ocrVerdict: true,
+                ocrConfidence: true,
+                ocrSummary: true,
+                adminRemarks: true,
+                reviewedAt: true,
+                createdAt: true,
+              },
+            },
+          },
+        },
       },
     });
 
