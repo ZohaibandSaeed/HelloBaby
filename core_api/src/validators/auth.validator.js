@@ -43,10 +43,24 @@ const googleAuthSchema = z.object({
   }),
 });
 
+const verifyOtpSchema = z.object({
+  email: z.string().email('Invalid email address').toLowerCase().trim(),
+  otp: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'OTP must be a 6-digit code'),
+});
+
+const resendOtpSchema = z.object({
+  email: z.string().email('Invalid email address').toLowerCase().trim(),
+});
+
 module.exports = {
   signupSchema,
   signinSchema,
   refreshSchema,
   forgotPasswordSchema,
   googleAuthSchema,
+  verifyOtpSchema,
+  resendOtpSchema,
 };

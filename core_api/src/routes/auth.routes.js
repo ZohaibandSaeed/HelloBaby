@@ -241,4 +241,66 @@ router.post('/forgot-password', authLimiter, authController.forgotPassword);
  */
 router.post('/google', authLimiter, authController.googleAuth);
 
+/**
+ * @swagger
+ * /api/v1/auth/verify-otp:
+ *   post:
+ *     summary: Verify email using 6-digit OTP (10-minute expiry)
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - otp
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: patient@example.com
+ *               otp:
+ *                 type: string
+ *                 example: "123456"
+ *     responses:
+ *       200:
+ *         description: Email verified successfully (returns user, accessToken, refreshToken)
+ *       400:
+ *         description: Invalid or expired OTP
+ *       404:
+ *         description: Account not found
+ */
+router.post('/verify-otp', authLimiter, authController.verifyOtp);
+
+/**
+ * @swagger
+ * /api/v1/auth/resend-otp:
+ *   post:
+ *     summary: Send a new 6-digit OTP to email (10-minute expiry)
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: patient@example.com
+ *     responses:
+ *       200:
+ *         description: New verification code sent
+ *       400:
+ *         description: Email already verified
+ *       404:
+ *         description: Account not found
+ */
+router.post('/resend-otp', authLimiter, authController.resendOtp);
+
 module.exports = router;

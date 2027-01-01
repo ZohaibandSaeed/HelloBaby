@@ -2,6 +2,7 @@ const { OAuth2Client } = require('google-auth-library');
 const prisma = require('../config/db');
 const env = require('../config/env');
 const { hashPassword, comparePassword } = require('../utils/password');
+const { generateOtp, sendOtpEmail } = require('../utils/mailer');
 const {
   signAccessToken,
   signRefreshToken,
@@ -13,7 +14,11 @@ const {
   refreshSchema,
   forgotPasswordSchema,
   googleAuthSchema,
+  verifyOtpSchema,
+  resendOtpSchema,
 } = require('../validators/auth.validator');
+
+const OTP_EXPIRY_MINUTES = 10;
 
 const googleClient = new OAuth2Client();
 
@@ -26,7 +31,13 @@ function buildTokenPair(user) {
 }
 
 function sanitizeUser(user) {
-  const { passwordHash: _p, refreshTokenHash: _r, ...safeUser } = user;
+  const {
+    passwordHash: _p,
+    refreshTokenHash: _r,
+    otpHash: _o,
+    otpExpiresAt: _e,
+    ...safeUser
+  } = user;
   return safeUser;
 }
 
@@ -42,6 +53,9 @@ async function signup(req, res, next) {
     }
 
     const passwordHash = await hashPassword(data.password);
+    const otp = generateOtp();
+    const otpHash = await hashPassword(otp);
+    const otpExpiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
 
     const user = await prisma.$transaction(async (tx) => {
       const createdUser = await tx.user.create({
@@ -49,6 +63,9 @@ async function signup(req, res, next) {
           email: data.email,
           passwordHash,
           role: data.role,
+          isEmailVerified: false,
+          otpHash,
+          otpExpiresAt,
         },
       });
 
@@ -81,17 +98,13 @@ async function signup(req, res, next) {
       });
     });
 
-    const tokens = buildTokenPair(user);
-    const refreshTokenHash = await hashPassword(tokens.refreshToken);
-
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { refreshTokenHash },
-    });
+    await sendOtpEmail(user.email, otp);
 
     return res.status(201).json({
-      user: sanitizeUser(user),
-      ...tokens,
+      message: 'Verification code sent to your email',
+      requiresOtp: true,
+      email: user.email,
+      expiresInMinutes: OTP_EXPIRY_MINUTES,
       ...(user.role === 'DOCTOR'
         ? { nextStep: 'UPLOAD_VERIFICATION_DOCS' }
         : {}),
@@ -127,6 +140,14 @@ async function signin(req, res, next) {
     if (!user.isActive) {
       return res.status(403).json({
         error: 'Your account has been blocked by an admin',
+      });
+    }
+
+    if (user.authProvider !== 'GOOGLE' && !user.isEmailVerified) {
+      return res.status(403).json({
+        error: 'Please verify your email with the OTP sent to your inbox',
+        requiresOtp: true,
+        email: user.email,
       });
     }
 
@@ -361,6 +382,102 @@ async function googleAuth(req, res, next) {
   }
 }
 
+async function verifyOtp(req, res, next) {
+  try {
+    const data = verifyOtpSchema.parse(req.body);
+
+    const user = await prisma.user.findUnique({
+      where: { email: data.email },
+      include: { patientProfile: true, doctorProfile: true },
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: 'Account not found' });
+    }
+
+    if (user.isEmailVerified) {
+      return res.status(400).json({ error: 'Email is already verified' });
+    }
+
+    if (!user.otpHash || !user.otpExpiresAt) {
+      return res.status(400).json({
+        error: 'No active verification code found. Please request a new code.',
+      });
+    }
+
+    if (user.otpExpiresAt.getTime() < Date.now()) {
+      return res.status(400).json({
+        error: 'Verification code has expired. Please request a new code.',
+        expired: true,
+      });
+    }
+
+    const isMatch = await comparePassword(data.otp, user.otpHash);
+    if (!isMatch) {
+      return res.status(400).json({ error: 'Invalid verification code' });
+    }
+
+    const tokens = buildTokenPair(user);
+    const refreshTokenHash = await hashPassword(tokens.refreshToken);
+
+    const verifiedUser = await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        isEmailVerified: true,
+        otpHash: null,
+        otpExpiresAt: null,
+        refreshTokenHash,
+      },
+      include: { patientProfile: true, doctorProfile: true },
+    });
+
+    return res.json({
+      message: 'Email verified successfully',
+      user: sanitizeUser(verifiedUser),
+      ...tokens,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function resendOtp(req, res, next) {
+  try {
+    const data = resendOtpSchema.parse(req.body);
+
+    const user = await prisma.user.findUnique({
+      where: { email: data.email },
+      select: { id: true, email: true, isEmailVerified: true },
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: 'Account not found' });
+    }
+
+    if (user.isEmailVerified) {
+      return res.status(400).json({ error: 'Email is already verified' });
+    }
+
+    const otp = generateOtp();
+    const otpHash = await hashPassword(otp);
+    const otpExpiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { otpHash, otpExpiresAt },
+    });
+
+    await sendOtpEmail(user.email, otp);
+
+    return res.json({
+      message: 'A new verification code has been sent to your email',
+      expiresInMinutes: OTP_EXPIRY_MINUTES,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   signup,
   signin,
@@ -369,4 +486,6 @@ module.exports = {
   me,
   forgotPassword,
   googleAuth,
+  verifyOtp,
+  resendOtp,
 };

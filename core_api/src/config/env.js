@@ -23,6 +23,10 @@ const env = {
     patientAndroidClientId: process.env.GOOGLE_PATIENT_ANDROID_CLIENT_ID || '',
     doctorAndroidClientId: process.env.GOOGLE_DOCTOR_ANDROID_CLIENT_ID || '',
   },
+  smtp: {
+    email: process.env.SMTP_EMAIL || '',
+    appPassword: (process.env.SMTP_APP_PASSWORD || '').replace(/\s+/g, ''),
+  },
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET || 'dev_access_secret',
     refreshSecret: process.env.JWT_REFRESH_SECRET || 'dev_refresh_secret',
