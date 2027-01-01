@@ -6,6 +6,8 @@ class ApiConstants {
 
   static const String signup = '/api/v1/auth/signup';
   static const String signin = '/api/v1/auth/signin';
+  static const String verifyOtp = '/api/v1/auth/verify-otp';
+  static const String resendOtp = '/api/v1/auth/resend-otp';
   static const String googleAuth = '/api/v1/auth/google';
   static const String forgotPassword = '/api/v1/auth/forgot-password';
   static const String logout = '/api/v1/auth/logout';

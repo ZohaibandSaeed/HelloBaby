@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/services/api_client.dart';
 import '../../dashboard/screens/doctor_dashboard_screen.dart';
+import 'otp_verification_screen.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -47,6 +48,19 @@ class _SignupScreenState extends State<SignupScreen> {
       final data = jsonDecode(res.body);
 
       if (res.statusCode == 201) {
+        if (!mounted) return;
+        if (data['requiresOtp'] == true) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => OtpVerificationScreen(
+                email: data['email'] ?? _emailController.text.trim(),
+                expiresInMinutes: data['expiresInMinutes'] ?? 10,
+              ),
+            ),
+          );
+          return;
+        }
         await ApiClient.saveToken(data['accessToken']);
 
         if (!mounted) return;

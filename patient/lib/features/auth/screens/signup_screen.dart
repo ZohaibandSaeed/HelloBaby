@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/api_constants.dart';
 import '../../../core/services/api_client.dart';
 import '../../dashboard/screens/patient_dashboard_screen.dart';
+import 'otp_verification_screen.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -134,11 +135,22 @@ class _SignupScreenState extends State<SignupScreen> {
       final data = jsonDecode(res.body);
 
       if (res.statusCode == 201) {
-        // Persist token for authenticated requests
+        if (!mounted) return;
+        if (data['requiresOtp'] == true) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => OtpVerificationScreen(
+                email: data['email'] ?? email,
+                expiresInMinutes: data['expiresInMinutes'] ?? 10,
+              ),
+            ),
+          );
+          return;
+        }
+        // Fallback if backend returns token directly
         await ApiClient.saveToken(data['accessToken']);
         if (!mounted) return;
-
-        // Clear the stack so user cannot navigate back to signup
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(builder: (_) => const PatientDashboardScreen()),
