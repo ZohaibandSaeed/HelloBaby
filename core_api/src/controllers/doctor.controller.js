@@ -1,4 +1,5 @@
 const prisma = require('../config/db');
+const { updateDoctorProfileSchema } = require('../validators/doctor.validator');
 
 async function listDoctors(req, res, next) {
   try {
@@ -52,4 +53,86 @@ async function listDoctors(req, res, next) {
   }
 }
 
-module.exports = { listDoctors };
+async function getMyProfile(req, res, next) {
+  try {
+    const profile = await prisma.doctorProfile.findUnique({
+      where: { userId: req.user.id },
+      select: {
+        id: true,
+        userId: true,
+        fullName: true,
+        phone: true,
+        specialization: true,
+        experienceYears: true,
+        bio: true,
+        isVerified: true,
+        verificationStatus: true,
+        createdAt: true,
+        updatedAt: true,
+        user: {
+          select: {
+            email: true,
+            authProvider: true,
+            isActive: true,
+          },
+        },
+      },
+    });
+
+    if (!profile) {
+      return res.status(404).json({ error: 'Doctor profile not found' });
+    }
+
+    return res.json({ profile });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function updateMyProfile(req, res, next) {
+  try {
+    const data = updateDoctorProfileSchema.parse(req.body);
+
+    const existing = await prisma.doctorProfile.findUnique({
+      where: { userId: req.user.id },
+      select: { id: true },
+    });
+
+    if (!existing) {
+      return res.status(404).json({ error: 'Doctor profile not found' });
+    }
+
+    const profile = await prisma.doctorProfile.update({
+      where: { userId: req.user.id },
+      data,
+      select: {
+        id: true,
+        userId: true,
+        fullName: true,
+        phone: true,
+        specialization: true,
+        experienceYears: true,
+        bio: true,
+        isVerified: true,
+        verificationStatus: true,
+        updatedAt: true,
+        user: {
+          select: {
+            email: true,
+            authProvider: true,
+            isActive: true,
+          },
+        },
+      },
+    });
+
+    return res.json({
+      message: 'Doctor profile updated successfully',
+      profile,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+module.exports = { listDoctors, getMyProfile, updateMyProfile };

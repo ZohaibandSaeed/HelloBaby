@@ -1,6 +1,6 @@
 const express = require('express');
 const doctorController = require('../controllers/doctor.controller');
-const { authenticate } = require('../middleware/auth.middleware');
+const { authenticate, authorize } = require('../middleware/auth.middleware');
 
 const router = express.Router();
 
@@ -47,5 +47,79 @@ const router = express.Router();
  *         description: Unauthorized
  */
 router.get('/', authenticate, doctorController.listDoctors);
+
+/**
+ * @swagger
+ * /api/v1/doctors/profile:
+ *   get:
+ *     summary: Get logged-in Doctor's own profile (Doctor only)
+ *     tags: [Doctors]
+ *     security:
+ *       - BearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Doctor profile details
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden (Doctors only)
+ *       404:
+ *         description: Doctor profile not found
+ */
+router.get(
+  '/profile',
+  authenticate,
+  authorize('DOCTOR'),
+  doctorController.getMyProfile
+);
+
+/**
+ * @swagger
+ * /api/v1/doctors/profile:
+ *   patch:
+ *     summary: Update logged-in Doctor's own profile (Doctor only)
+ *     tags: [Doctors]
+ *     security:
+ *       - BearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               fullName:
+ *                 type: string
+ *                 example: Dr. Ayesha Khan
+ *               phone:
+ *                 type: string
+ *                 example: "+923001234567"
+ *               specialization:
+ *                 type: string
+ *                 example: Gynecologist & Obstetrician
+ *               experienceYears:
+ *                 type: integer
+ *                 example: 8
+ *               bio:
+ *                 type: string
+ *                 example: Senior prenatal specialist with 8+ years of experience.
+ *     responses:
+ *       200:
+ *         description: Doctor profile updated successfully
+ *       400:
+ *         description: Validation failed
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden (Doctors only)
+ *       404:
+ *         description: Doctor profile not found
+ */
+router.patch(
+  '/profile',
+  authenticate,
+  authorize('DOCTOR'),
+  doctorController.updateMyProfile
+);
 
 module.exports = router;
