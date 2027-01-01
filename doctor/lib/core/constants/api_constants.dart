@@ -10,6 +10,7 @@ class ApiConstants {
   static const String forgotPassword = '/api/v1/auth/forgot-password';
   static const String logout = '/api/v1/auth/logout';
   static const String dashboard = '/api/v1/dashboard';
+  static const String doctorProfile = '/api/v1/doctors/profile';
   static const String agreements = '/api/v1/agreements';
   static const String conversations = '/api/v1/chat/conversations';
   static const String messages = '/api/v1/chat/messages';

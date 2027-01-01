@@ -6,6 +6,7 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/services/api_client.dart';
 import '../../auth/screens/signin_screen.dart';
 import '../../chat/screens/chat_screen.dart';
+import '../../profile/screens/doctor_profile_screen.dart';
 import '../../verification/screens/doctor_verification_screen.dart';
 import 'patient_detail_screen.dart';
 
@@ -249,6 +250,26 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                   ),
                 ],
               ),
+            ),
+
+            ListTile(
+              leading: const Icon(
+                Icons.person_outline,
+                color: Colors.black87,
+              ),
+              title: const Text(
+                'My Profile',
+                style: TextStyle(color: Colors.black),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const DoctorProfileScreen(),
+                  ),
+                ).then((_) => _fetchDashboard());
+              },
             ),
 
             ListTile(
