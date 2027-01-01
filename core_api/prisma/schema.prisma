@@ -109,6 +109,12 @@ model DoctorProfile {
   specialization     String?
   experienceYears    Int?
   bio                String?
+  hospitalName       String?
+  hospitalAddress    String?
+  hospitalPhone      String?
+  city               String?
+  consultationFee    Float?
+  availability       Json?
   isVerified         Boolean              @default(false)
   verificationStatus VerificationStatus   @default(DOCUMENTS_REQUIRED)
   primaryPatients    PatientProfile[]     @relation("PrimaryDoctor")

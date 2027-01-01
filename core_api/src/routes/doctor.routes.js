@@ -103,6 +103,31 @@ router.get(
  *               bio:
  *                 type: string
  *                 example: Senior prenatal specialist with 8+ years of experience.
+ *               hospitalName:
+ *                 type: string
+ *                 example: Shifa International Hospital
+ *               hospitalAddress:
+ *                 type: string
+ *                 example: Sector H-8/4, Islamabad
+ *               hospitalPhone:
+ *                 type: string
+ *                 example: "+92518464646"
+ *               city:
+ *                 type: string
+ *                 example: Islamabad
+ *               consultationFee:
+ *                 type: number
+ *                 example: 2500
+ *               availability:
+ *                 type: object
+ *                 example:
+ *                   monday: { isOpen: true, startTime: "09:00", endTime: "17:00" }
+ *                   tuesday: { isOpen: true, startTime: "09:00", endTime: "17:00" }
+ *                   wednesday: { isOpen: true, startTime: "09:00", endTime: "17:00" }
+ *                   thursday: { isOpen: true, startTime: "09:00", endTime: "17:00" }
+ *                   friday: { isOpen: true, startTime: "09:00", endTime: "14:00" }
+ *                   saturday: { isOpen: false, startTime: null, endTime: null }
+ *                   sunday: { isOpen: false, startTime: null, endTime: null }
  *     responses:
  *       200:
  *         description: Doctor profile updated successfully
