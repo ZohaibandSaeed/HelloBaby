@@ -13,4 +13,8 @@ class ApiConstants {
   static const String agreements = '/api/v1/agreements';
   static const String conversations = '/api/v1/chat/conversations';
   static const String messages = '/api/v1/chat/messages';
+  static const String verificationUpload =
+      '/api/v1/verification/doctor/documents';
+  static const String verificationStatus =
+      '/api/v1/verification/doctor/status';
 }

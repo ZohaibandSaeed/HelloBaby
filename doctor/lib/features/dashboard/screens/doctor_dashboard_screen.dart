@@ -6,6 +6,7 @@ import '../../../core/constants/api_constants.dart';
 import '../../../core/services/api_client.dart';
 import '../../auth/screens/signin_screen.dart';
 import '../../chat/screens/chat_screen.dart';
+import '../../verification/screens/doctor_verification_screen.dart';
 import 'patient_detail_screen.dart';
 
 class DoctorDashboardScreen extends StatefulWidget {
@@ -248,6 +249,26 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                   ),
                 ],
               ),
+            ),
+
+            ListTile(
+              leading: const Icon(
+                Icons.verified_user_outlined,
+                color: Colors.black87,
+              ),
+              title: const Text(
+                'Verification Documents',
+                style: TextStyle(color: Colors.black),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const DoctorVerificationScreen(),
+                  ),
+                );
+              },
             ),
 
             ListTile(

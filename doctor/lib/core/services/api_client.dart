@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/api_constants.dart';
@@ -48,5 +49,41 @@ class ApiClient {
   ) async {
     final uri = Uri.parse('${ApiConstants.baseUrl}$path');
     return http.patch(uri, headers: await _headers(), body: jsonEncode(body));
+  }
+
+  static Future<http.Response> postMultipart(
+    String path,
+    Map<String, PlatformFile> files,
+  ) async {
+    final uri = Uri.parse('${ApiConstants.baseUrl}$path');
+    final request = http.MultipartRequest('POST', uri);
+    final token = await getToken();
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+
+    for (final entry in files.entries) {
+      final file = entry.value;
+      if (file.bytes != null) {
+        request.files.add(
+          http.MultipartFile.fromBytes(
+            entry.key,
+            file.bytes!,
+            filename: file.name,
+          ),
+        );
+      } else if (file.path != null) {
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            entry.key,
+            file.path!,
+            filename: file.name,
+          ),
+        );
+      }
+    }
+
+    final streamed = await request.send();
+    return http.Response.fromStream(streamed);
   }
 }
