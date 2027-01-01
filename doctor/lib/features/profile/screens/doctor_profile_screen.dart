@@ -15,11 +15,31 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
   static const Color backgroundColor = Color(0xFFFFFEFC);
   static const Color cardColor = Color(0xFFF5EBDD);
 
+  static const List<String> _days = [
+    'monday',
+    'tuesday',
+    'wednesday',
+    'thursday',
+    'friday',
+    'saturday',
+    'sunday',
+  ];
+
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _specializationController = TextEditingController();
   final _experienceController = TextEditingController();
   final _bioController = TextEditingController();
+  final _hospitalNameController = TextEditingController();
+  final _hospitalAddressController = TextEditingController();
+  final _hospitalPhoneController = TextEditingController();
+  final _cityController = TextEditingController();
+  final _feeController = TextEditingController();
+
+  final Map<String, Map<String, dynamic>> _availability = {
+    for (final d in _days)
+      d: {'isOpen': false, 'startTime': '09:00', 'endTime': '17:00'},
+  };
 
   bool _isLoading = true;
   bool _isSaving = false;
@@ -40,6 +60,11 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
     _specializationController.dispose();
     _experienceController.dispose();
     _bioController.dispose();
+    _hospitalNameController.dispose();
+    _hospitalAddressController.dispose();
+    _hospitalPhoneController.dispose();
+    _cityController.dispose();
+    _feeController.dispose();
     super.dispose();
   }
 
@@ -50,12 +75,33 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
       if (res.statusCode == 200 && mounted) {
         final data = jsonDecode(res.body);
         final profile = data['profile'] as Map<String, dynamic>? ?? {};
+
         _nameController.text = profile['fullName'] ?? '';
         _phoneController.text = profile['phone'] ?? '';
         _specializationController.text = profile['specialization'] ?? '';
         _experienceController.text =
             profile['experienceYears']?.toString() ?? '';
         _bioController.text = profile['bio'] ?? '';
+        _hospitalNameController.text = profile['hospitalName'] ?? '';
+        _hospitalAddressController.text = profile['hospitalAddress'] ?? '';
+        _hospitalPhoneController.text = profile['hospitalPhone'] ?? '';
+        _cityController.text = profile['city'] ?? '';
+        _feeController.text = profile['consultationFee']?.toString() ?? '';
+
+        final avail = profile['availability'];
+        if (avail is Map<String, dynamic>) {
+          for (final d in _days) {
+            final dayData = avail[d];
+            if (dayData is Map<String, dynamic>) {
+              _availability[d] = {
+                'isOpen': dayData['isOpen'] == true,
+                'startTime': dayData['startTime'] ?? '09:00',
+                'endTime': dayData['endTime'] ?? '17:00',
+              };
+            }
+          }
+        }
+
         setState(() {
           _email = profile['user']?['email'] ?? '';
           _isVerified = profile['isVerified'] == true;
@@ -66,6 +112,32 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  Future<void> _pickTime(String day, String field) async {
+    final current = (_availability[day]?[field] as String?) ?? '09:00';
+    final parts = current.split(':');
+    final initial = TimeOfDay(
+      hour: int.tryParse(parts[0]) ?? 9,
+      minute: parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0,
+    );
+
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+    );
+    if (picked != null) {
+      final hh = picked.hour.toString().padLeft(2, '0');
+      final mm = picked.minute.toString().padLeft(2, '0');
+      setState(() {
+        _availability[day]![field] = '$hh:$mm';
+      });
+    }
+  }
+
+  String? _nullIfEmpty(TextEditingController c) {
+    final val = c.text.trim();
+    return val.isEmpty ? null : val;
   }
 
   Future<void> _saveProfile() async {
@@ -79,15 +151,13 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
 
     final body = <String, dynamic>{
       'fullName': fullName,
-      'phone': _phoneController.text.trim().isEmpty
-          ? null
-          : _phoneController.text.trim(),
-      'specialization': _specializationController.text.trim().isEmpty
-          ? null
-          : _specializationController.text.trim(),
-      'bio': _bioController.text.trim().isEmpty
-          ? null
-          : _bioController.text.trim(),
+      'phone': _nullIfEmpty(_phoneController),
+      'specialization': _nullIfEmpty(_specializationController),
+      'bio': _nullIfEmpty(_bioController),
+      'hospitalName': _nullIfEmpty(_hospitalNameController),
+      'hospitalAddress': _nullIfEmpty(_hospitalAddressController),
+      'hospitalPhone': _nullIfEmpty(_hospitalPhoneController),
+      'city': _nullIfEmpty(_cityController),
     };
 
     final expText = _experienceController.text.trim();
@@ -103,6 +173,33 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
     } else {
       body['experienceYears'] = null;
     }
+
+    final feeText = _feeController.text.trim();
+    if (feeText.isNotEmpty) {
+      final fee = double.tryParse(feeText);
+      if (fee == null || fee < 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Enter a valid consultation fee')),
+        );
+        return;
+      }
+      body['consultationFee'] = fee;
+    } else {
+      body['consultationFee'] = null;
+    }
+
+    body['availability'] = {
+      for (final d in _days)
+        d: {
+          'isOpen': _availability[d]!['isOpen'] == true,
+          'startTime': _availability[d]!['isOpen'] == true
+              ? _availability[d]!['startTime']
+              : null,
+          'endTime': _availability[d]!['isOpen'] == true
+              ? _availability[d]!['endTime']
+              : null,
+        },
+    };
 
     setState(() => _isSaving = true);
     try {
@@ -131,6 +228,9 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
     }
   }
 
+  String _capitalize(String s) =>
+      s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -155,7 +255,7 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Read-only Account Header
+                  // Account Header
                   Card(
                     color: cardColor,
                     shape: RoundedRectangleBorder(
@@ -188,8 +288,9 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 16),
-
+                  const SizedBox(height: 20),
+                  _sectionTitle('Personal Details'),
+                  const SizedBox(height: 10),
                   _buildField(_nameController, 'Full Name', Icons.person_outline),
                   const SizedBox(height: 12),
                   _buildField(
@@ -220,7 +321,150 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
                   ),
 
                   const SizedBox(height: 24),
+                  _sectionTitle('Hospital Details'),
+                  const SizedBox(height: 10),
+                  _buildField(
+                    _hospitalNameController,
+                    'Hospital Name',
+                    Icons.local_hospital_outlined,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildField(
+                    _hospitalAddressController,
+                    'Hospital Address / Location',
+                    Icons.location_on_outlined,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildField(
+                    _hospitalPhoneController,
+                    'Hospital Contact Number',
+                    Icons.call_outlined,
+                    keyboardType: TextInputType.phone,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildField(
+                          _cityController,
+                          'City',
+                          Icons.location_city_outlined,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _buildField(
+                          _feeController,
+                          'Consultation Fee',
+                          Icons.payments_outlined,
+                          keyboardType: TextInputType.number,
+                        ),
+                      ),
+                    ],
+                  ),
 
+                  const SizedBox(height: 24),
+                  _sectionTitle('Weekly Availability'),
+                  const SizedBox(height: 10),
+                  ..._days.map((day) {
+                    final info = _availability[day]!;
+                    final isOpen = info['isOpen'] == true;
+                    return Card(
+                      color: cardColor,
+                      margin: const EdgeInsets.only(bottom: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    _capitalize(day),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  isOpen ? 'Available' : 'Off',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: isOpen
+                                        ? Colors.green.shade800
+                                        : Colors.grey.shade600,
+                                  ),
+                                ),
+                                Switch(
+                                  value: isOpen,
+                                  activeThumbColor: Colors.black,
+                                  activeTrackColor: primaryColor,
+                                  onChanged: (val) {
+                                    setState(() {
+                                      _availability[day]!['isOpen'] = val;
+                                    });
+                                  },
+                                ),
+                              ],
+                            ),
+                            if (isOpen)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: OutlinedButton.icon(
+                                        icon: const Icon(
+                                          Icons.schedule,
+                                          size: 16,
+                                          color: Colors.black,
+                                        ),
+                                        label: Text(
+                                          'Start: ${info['startTime']}',
+                                          style: const TextStyle(
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                        onPressed: () =>
+                                            _pickTime(day, 'startTime'),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: OutlinedButton.icon(
+                                        icon: const Icon(
+                                          Icons.schedule,
+                                          size: 16,
+                                          color: Colors.black,
+                                        ),
+                                        label: Text(
+                                          'End: ${info['endTime']}',
+                                          style: const TextStyle(
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                        onPressed: () =>
+                                            _pickTime(day, 'endTime'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+
+                  const SizedBox(height: 20),
                   SizedBox(
                     height: 52,
                     child: FilledButton.icon(
@@ -251,9 +495,21 @@ class _DoctorProfileScreenState extends State<DoctorProfileScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),
+    );
+  }
+
+  Widget _sectionTitle(String text) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 17,
+        fontWeight: FontWeight.bold,
+        color: Colors.black,
+      ),
     );
   }
 
