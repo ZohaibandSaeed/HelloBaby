@@ -9,7 +9,12 @@ class ApiConstants {
   static const String verifyOtp = '/api/v1/auth/verify-otp';
   static const String resendOtp = '/api/v1/auth/resend-otp';
   static const String googleAuth = '/api/v1/auth/google';
-  static const String forgotPassword = '/api/v1/auth/forgot-password';
+  static const String forgotPasswordRequestOtp =
+      '/api/v1/auth/forgot-password/request-otp';
+  static const String forgotPasswordVerifyOtp =
+      '/api/v1/auth/forgot-password/verify-otp';
+  static const String forgotPasswordReset =
+      '/api/v1/auth/forgot-password/reset';
   static const String logout = '/api/v1/auth/logout';
   static const String dashboard = '/api/v1/dashboard';
   static const String doctors = '/api/v1/doctors';
