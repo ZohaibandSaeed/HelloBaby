@@ -1,24 +1,41 @@
+const crypto = require('crypto');
 const { OAuth2Client } = require('google-auth-library');
 const prisma = require('../config/db');
 const env = require('../config/env');
 const { hashPassword, comparePassword } = require('../utils/password');
-const { generateOtp, sendOtpEmail } = require('../utils/mailer');
+const {
+  generateOtp,
+  sendOtpEmail,
+  sendPasswordResetOtpEmail,
+} = require('../utils/mailer');
 const {
   signAccessToken,
   signRefreshToken,
   verifyRefreshToken,
+  signPasswordResetToken,
+  verifyPasswordResetToken,
 } = require('../utils/jwt');
 const {
   signupSchema,
   signinSchema,
   refreshSchema,
-  forgotPasswordSchema,
   googleAuthSchema,
   verifyOtpSchema,
   resendOtpSchema,
+  forgotPasswordRequestOtpSchema,
+  forgotPasswordVerifyOtpSchema,
+  forgotPasswordResetSchema,
 } = require('../validators/auth.validator');
 
 const OTP_EXPIRY_MINUTES = 10;
+
+function passwordFingerprint(passwordHash) {
+  return crypto
+    .createHash('sha256')
+    .update(passwordHash || 'NO_PASSWORD')
+    .digest('hex')
+    .slice(0, 16);
+}
 
 const googleClient = new OAuth2Client();
 
@@ -239,17 +256,149 @@ async function me(req, res, next) {
   }
 }
 
-async function forgotPassword(req, res, next) {
+async function requestPasswordResetOtp(req, res, next) {
   try {
-    const data = forgotPasswordSchema.parse(req.body);
+    const data = forgotPasswordRequestOtpSchema.parse(req.body);
 
     const user = await prisma.user.findUnique({
       where: { email: data.email },
-      select: { id: true },
+      select: { id: true, email: true, isActive: true },
     });
 
     if (!user) {
       return res.status(404).json({ error: 'No account found with this email' });
+    }
+
+    if (!user.isActive) {
+      return res.status(403).json({
+        error: 'Your account has been blocked by an admin',
+      });
+    }
+
+    const otp = generateOtp();
+    const otpHash = await hashPassword(otp);
+    const otpExpiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { otpHash, otpExpiresAt },
+    });
+
+    await sendPasswordResetOtpEmail(user.email, otp);
+
+    return res.json({
+      message: 'Password reset code sent to your email',
+      email: user.email,
+      expiresInMinutes: OTP_EXPIRY_MINUTES,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function verifyPasswordResetOtp(req, res, next) {
+  try {
+    const data = forgotPasswordVerifyOtpSchema.parse(req.body);
+
+    const user = await prisma.user.findUnique({
+      where: { email: data.email },
+      select: {
+        id: true,
+        email: true,
+        isActive: true,
+        passwordHash: true,
+        otpHash: true,
+        otpExpiresAt: true,
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: 'No account found with this email' });
+    }
+
+    if (!user.isActive) {
+      return res.status(403).json({
+        error: 'Your account has been blocked by an admin',
+      });
+    }
+
+    if (!user.otpHash || !user.otpExpiresAt) {
+      return res.status(400).json({
+        error: 'No active reset code found. Please request a new code.',
+      });
+    }
+
+    if (user.otpExpiresAt.getTime() < Date.now()) {
+      return res.status(400).json({
+        error: 'Reset code has expired. Please request a new code.',
+        expired: true,
+      });
+    }
+
+    const isMatch = await comparePassword(data.otp, user.otpHash);
+    if (!isMatch) {
+      return res.status(400).json({ error: 'Invalid reset code' });
+    }
+
+    // Clear OTP immediately so it cannot be reused
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { otpHash: null, otpExpiresAt: null },
+    });
+
+    const resetToken = signPasswordResetToken({
+      sub: user.id,
+      email: user.email,
+      fp: passwordFingerprint(user.passwordHash),
+    });
+
+    return res.json({
+      message: 'OTP verified. You can now set a new password.',
+      resetToken,
+      expiresInMinutes: OTP_EXPIRY_MINUTES,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function resetPassword(req, res, next) {
+  try {
+    const data = forgotPasswordResetSchema.parse(req.body);
+
+    let decoded;
+    try {
+      decoded = verifyPasswordResetToken(data.resetToken);
+    } catch {
+      return res.status(401).json({
+        error: 'Invalid or expired reset token. Please verify OTP again.',
+      });
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.sub },
+      select: {
+        id: true,
+        isActive: true,
+        passwordHash: true,
+        authProvider: true,
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: 'Account not found' });
+    }
+
+    if (!user.isActive) {
+      return res.status(403).json({
+        error: 'Your account has been blocked by an admin',
+      });
+    }
+
+    if (decoded.fp !== passwordFingerprint(user.passwordHash)) {
+      return res.status(401).json({
+        error: 'This reset token has already been used. Please request a new OTP.',
+      });
     }
 
     const passwordHash = await hashPassword(data.newPassword);
@@ -259,10 +408,15 @@ async function forgotPassword(req, res, next) {
       data: {
         passwordHash,
         refreshTokenHash: null,
+        otpHash: null,
+        otpExpiresAt: null,
+        ...(user.authProvider === 'GOOGLE' ? { authProvider: 'BOTH' } : {}),
       },
     });
 
-    return res.json({ message: 'Password updated successfully' });
+    return res.json({
+      message: 'Password reset successfully. Please sign in with your new password.',
+    });
   } catch (err) {
     return next(err);
   }
@@ -484,7 +638,9 @@ module.exports = {
   refresh,
   logout,
   me,
-  forgotPassword,
+  requestPasswordResetOtp,
+  verifyPasswordResetOtp,
+  resetPassword,
   googleAuth,
   verifyOtp,
   resendOtp,

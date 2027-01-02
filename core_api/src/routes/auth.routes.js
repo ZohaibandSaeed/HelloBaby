@@ -13,6 +13,14 @@ const authLimiter = rateLimit({
   message: { error: 'Too many requests, please try again later.' },
 });
 
+const resetOtpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many password reset attempts, please try again later.' },
+});
+
 /**
  * @swagger
  * tags:
@@ -178,9 +186,9 @@ router.get('/me', authenticate, authController.me);
 
 /**
  * @swagger
- * /api/v1/auth/forgot-password:
+ * /api/v1/auth/forgot-password/request-otp:
  *   post:
- *     summary: Reset password using email and new password
+ *     summary: Step 1 — Send a 6-digit password reset OTP to email (10-minute expiry)
  *     tags: [Auth]
  *     requestBody:
  *       required: true
@@ -190,25 +198,106 @@ router.get('/me', authenticate, authController.me);
  *             type: object
  *             required:
  *               - email
- *               - newPassword
  *             properties:
  *               email:
  *                 type: string
  *                 format: email
  *                 example: patient@example.com
+ *     responses:
+ *       200:
+ *         description: Password reset OTP sent to email
+ *       400:
+ *         description: Validation failed
+ *       403:
+ *         description: Account is blocked
+ *       404:
+ *         description: No account found with this email
+ */
+router.post(
+  '/forgot-password/request-otp',
+  resetOtpLimiter,
+  authController.requestPasswordResetOtp
+);
+
+/**
+ * @swagger
+ * /api/v1/auth/forgot-password/verify-otp:
+ *   post:
+ *     summary: Step 2 — Verify password reset OTP and get short-lived resetToken
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - otp
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: patient@example.com
+ *               otp:
+ *                 type: string
+ *                 example: "123456"
+ *     responses:
+ *       200:
+ *         description: OTP verified — returns resetToken valid for 10 minutes
+ *       400:
+ *         description: Invalid or expired OTP
+ *       403:
+ *         description: Account is blocked
+ *       404:
+ *         description: No account found with this email
+ */
+router.post(
+  '/forgot-password/verify-otp',
+  resetOtpLimiter,
+  authController.verifyPasswordResetOtp
+);
+
+/**
+ * @swagger
+ * /api/v1/auth/forgot-password/reset:
+ *   post:
+ *     summary: Step 3 — Set new password using verified resetToken (single-use)
+ *     tags: [Auth]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - resetToken
+ *               - newPassword
+ *             properties:
+ *               resetToken:
+ *                 type: string
+ *                 description: Token returned from /forgot-password/verify-otp
  *               newPassword:
  *                 type: string
  *                 minLength: 8
  *                 example: NewStrongPass123
  *     responses:
  *       200:
- *         description: Password updated successfully
+ *         description: Password reset successfully (all refresh tokens revoked)
  *       400:
  *         description: Validation failed
+ *       401:
+ *         description: Invalid, expired, or already-used resetToken
+ *       403:
+ *         description: Account is blocked
  *       404:
- *         description: No account found with this email
+ *         description: Account not found
  */
-router.post('/forgot-password', authLimiter, authController.forgotPassword);
+router.post(
+  '/forgot-password/reset',
+  resetOtpLimiter,
+  authController.resetPassword
+);
 
 /**
  * @swagger

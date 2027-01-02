@@ -28,8 +28,20 @@ const refreshSchema = z.object({
   refreshToken: z.string().min(1, 'Refresh token is required'),
 });
 
-const forgotPasswordSchema = z.object({
+const forgotPasswordRequestOtpSchema = z.object({
   email: z.string().email('Invalid email address').toLowerCase().trim(),
+});
+
+const forgotPasswordVerifyOtpSchema = z.object({
+  email: z.string().email('Invalid email address').toLowerCase().trim(),
+  otp: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'OTP must be a 6-digit code'),
+});
+
+const forgotPasswordResetSchema = z.object({
+  resetToken: z.string().min(1, 'Reset token is required'),
   newPassword: z
     .string()
     .min(8, 'Password must be at least 8 characters')
@@ -59,8 +71,10 @@ module.exports = {
   signupSchema,
   signinSchema,
   refreshSchema,
-  forgotPasswordSchema,
   googleAuthSchema,
   verifyOtpSchema,
   resendOtpSchema,
+  forgotPasswordRequestOtpSchema,
+  forgotPasswordVerifyOtpSchema,
+  forgotPasswordResetSchema,
 };
